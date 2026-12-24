@@ -162,7 +162,6 @@ tu "sí" → `confirmar_cambios`):
 - crear tareas con fecha **y** hora (crean un evento en Google Calendar);
 - cambiar la fecha o la hora cuando afecta a Google: la tarea tenía hora o evento, o va a
   tenerla. Cambiar solo la fecha de una tarea con hora **mueve** su evento;
-- quitar de Hoy una tarea suelta (sin proyecto), porque la app la borra;
 - borrar tareas o subtareas, y archivar o reabrir proyectos.
 
 Lo impone el código, no solo las instrucciones:

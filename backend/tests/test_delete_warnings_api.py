@@ -62,13 +62,3 @@ def test_delete_sin_evento_no_trae_aviso(client):
     resp = client.delete(f"/api/tasks/{task['id']}")
     assert resp.status_code == 200
     assert resp.json() == {"calendar_sync_warning": None}
-
-
-def test_quitar_de_hoy_una_suelta_devuelve_el_aviso(client, session, google_falla):
-    task = _con_evento(session, project_id=None, name="Suelta con evento", in_today=True)
-
-    resp = client.patch(f"/api/tasks/{task.id}/in_today", json={"in_today": False})
-
-    assert resp.status_code == 200
-    assert resp.json()["calendar_sync_warning"] == AVISO
-    assert client.get(f"/api/tasks/{task.id}").status_code == 404

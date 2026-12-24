@@ -107,7 +107,7 @@ def test_standalone_task_without_project_appears_in_today(client):
     assert task["id"] in [t["id"] for t in today["selected"]]
 
 
-def test_removing_standalone_task_from_today_deletes_it(client):
+def test_removing_standalone_task_from_today_keeps_it(client):
     task = client.post("/api/tasks", json={"name": "comprar el pan", "in_today": True}).json()
 
     resp = client.patch(f"/api/tasks/{task['id']}/in_today", json={"in_today": False})
@@ -115,7 +115,7 @@ def test_removing_standalone_task_from_today_deletes_it(client):
 
     today = client.get("/api/today").json()
     assert task["id"] not in [t["id"] for t in today["selected"]]
-    assert client.get(f"/api/tasks/{task['id']}").status_code == 404
+    assert client.get(f"/api/tasks/{task['id']}").json()["in_today"] is False
 
 
 def test_reordering_kanban_column_is_independent_from_today_order(client, project):

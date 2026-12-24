@@ -79,6 +79,10 @@ class Task(SQLModel, table=True):
     # Seleccion manual para la vista "Hoy".
     in_today: bool = Field(default=False)
 
+    # "Ahora no": sale plegada en "Mas adelante". Independiente de la prioridad;
+    # anadirla a Hoy quita la marca.
+    postponed: bool = Field(default=False)
+
     # Orden manual explicito, uno por vista (son independientes: reordenar en
     # Hoy no debe alterar la posicion de la tarea dentro de su columna del
     # Kanban, y viceversa). None = nunca se ha reordenado a mano en esa vista
@@ -138,6 +142,12 @@ class EventColorRule(SQLModel, table=True):
     keyword: str
     color: str
     created_at: datetime = Field(default_factory=datetime.now)
+
+
+class OrganizedDay(SQLModel, table=True):
+    """Un dia en el que se organizo algo (ver organized_days_service)."""
+
+    day: date = Field(primary_key=True)
 
 
 class GoogleToken(SQLModel, table=True):

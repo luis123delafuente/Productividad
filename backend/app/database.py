@@ -34,6 +34,8 @@ def _add_missing_columns() -> None:
             connection.execute(text("ALTER TABLE task ADD COLUMN planned_start DATETIME"))
         if "planned_minutes" not in existing:
             connection.execute(text("ALTER TABLE task ADD COLUMN planned_minutes INTEGER"))
+        if "postponed" not in existing:
+            connection.execute(text("ALTER TABLE task ADD COLUMN postponed BOOLEAN NOT NULL DEFAULT 0"))
 
         existing_settings = {row[1] for row in connection.execute(text("PRAGMA table_info(appsettings)"))}
         if existing_settings and "last_daily_today_reset_run" not in existing_settings:

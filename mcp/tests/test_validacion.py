@@ -25,6 +25,8 @@ class TestFormatos(unittest.TestCase):
         {"task_id": 1, "status": "Hecho"},
         {"task_id": 1, "project_id": None},
         {"task_id": 1, "in_today": "si"},
+        {"task_id": 1, "postponed": 1},
+        {"task_id": 1, "postponed": True, "in_today": True},
         {"task_id": 1, "due_date": None, "due_time": "10:00"},
         {"task_id": 1, "color": "rojo"},
         {"task_id": 1},
@@ -37,6 +39,7 @@ class TestFormatos(unittest.TestCase):
         {"task_id": 1, "planned_start": None},
         {"task_id": 1, "name": "Nuevo", "description": None, "priority": "Alta", "status": "En proceso"},
         {"task_id": 1, "in_today": False, "project_id": 3},
+        {"task_id": 1, "postponed": False, "in_today": True},
     ]
 
     def test_malos(self):

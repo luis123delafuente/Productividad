@@ -32,6 +32,7 @@ def task_view(task):
         "due_date": task.get("due_date"),
         "due_time": due_time[:5] if due_time else None,
         "in_today": task.get("in_today", False),
+        "postponed": task.get("postponed", False),
         "planned_start": planned_start[:16] if planned_start else None,
         "planned_minutes": task.get("planned_minutes"),
         "subtasks": [
@@ -57,8 +58,9 @@ def pasos_de_cambio(cambio):
     plan = {k: cambio[k] for k in ("planned_start", "planned_minutes") if k in cambio}
     if plan:
         pasos.append(("PATCH", f"/tasks/{tid}/planning", plan))
+    if "postponed" in cambio:
+        pasos.append(("PATCH", f"/tasks/{tid}/postponed", {"postponed": cambio["postponed"]}))
     if "in_today" in cambio:
-        # Va al final: quitar de Hoy una tarea suelta la borra.
         pasos.append(("PATCH", f"/tasks/{tid}/in_today", {"in_today": cambio["in_today"]}))
     return pasos
 

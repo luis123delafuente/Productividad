@@ -21,12 +21,12 @@ from validacion import comprobar_contra_api, comprobar_subtareas_contra_api, err
 
 TTL_SEGUNDOS = 30 * 60
 TIPOS = (
-    "crear_tareas", "actualizar", "quitar_de_hoy", "borrar_tareas",
+    "crear_tareas", "actualizar", "borrar_tareas",
     "borrar_subtareas", "archivar_proyecto", "reabrir_proyecto",
 )
 CAMPOS_FOTO_TAREA = (
     "name", "description", "status", "priority", "project_id", "due_date", "due_time",
-    "in_today", "planned_start", "planned_minutes", "is_archived", "google_event_id",
+    "in_today", "postponed", "planned_start", "planned_minutes", "is_archived", "google_event_id",
 )
 
 
@@ -73,8 +73,8 @@ def _ids_enteros(valor):
 
 
 def normalizar_y_validar(operaciones, request):
-    """Devuelve (operaciones normalizadas, errores). Normaliza quitar_de_hoy a
-    'actualizar' y junta todo lo que toca tareas para validarlo de una vez."""
+    """Devuelve (operaciones normalizadas, errores). Junta todo lo que toca
+    tareas para validarlo de una vez."""
     if not isinstance(operaciones, list) or not operaciones:
         return [], ["'operaciones' debe ser una lista con al menos una operación."]
     errores = []
@@ -99,11 +99,6 @@ def normalizar_y_validar(operaciones, request):
             if propios:
                 con_error_de_formato.add(len(normalizadas))
             normalizadas.append({"tipo": tipo, "cambios": op.get("cambios")})
-        elif tipo == "quitar_de_hoy":
-            if not _ids_enteros(op.get("task_ids")):
-                errores.append(f"{donde}: 'task_ids' debe ser una lista de enteros.")
-                continue
-            normalizadas.append({"tipo": "actualizar", "cambios": [{"task_id": t, "in_today": False} for t in op["task_ids"]]})
         elif tipo == "borrar_tareas":
             if not _ids_enteros(op.get("task_ids")):
                 errores.append(f"{donde}: 'task_ids' debe ser una lista de enteros.")
@@ -201,7 +196,8 @@ def tomar_foto(operaciones, request):
 
 def _desc_cambio(actual, cambio):
     partes = []
-    for campo in ("name", "description", "priority", "status", "project_id", "in_today", "planned_start", "planned_minutes"):
+    for campo in ("name", "description", "priority", "status", "project_id", "in_today", "postponed",
+                  "planned_start", "planned_minutes"):
         if campo in cambio:
             partes.append(f"{campo}: {actual.get(campo)!r} → {cambio[campo]!r}")
     if "due_date" in cambio or "due_time" in cambio:

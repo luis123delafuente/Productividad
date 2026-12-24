@@ -43,15 +43,15 @@ Jerarquía: Bloque (categoría) -> Proyecto -> Tarea -> Subtarea.
 Directo: hazlo en cuanto el usuario lo pida, sin pedir permiso, y después di qué has hecho.
 - crear_tareas (sin hora), crear_proyecto, asociar_repo.
 - actualizar_tareas: nombre, descripción, prioridad, estado, mover a un proyecto activo,
-  añadir a Hoy (o quitar si la tarea tiene proyecto), planificar o desplanificar en el
-  calendario de la app, y fechas que no afectan a Google Calendar.
+  añadir a Hoy o quitar, posponer ("ahora no": sale de Hoy y pasa a "Más adelante") o quitar
+  esa marca, planificar o desplanificar en el calendario de la app, y fechas que no afectan
+  a Google Calendar.
 - actualizar_subtareas: crear y marcar o desmarcar subtareas.
 
 Con confirmación: SIEMPRE por proponer_cambios -> enseñar la vista previa -> "sí" explícito
 del usuario -> confirmar_cambios.
 - Crear tareas con fecha Y hora (crean un evento en Google Calendar).
 - Cambiar fecha u hora cuando afecta a Google (la tarea tenía hora o evento, o va a tenerla).
-- Quitar de Hoy una tarea suelta (sin proyecto): la app la borra.
 - Borrar tareas o subtareas. Archivar o reabrir proyectos.
 Enseña al usuario la vista previa tal cual y espera su sí antes de llamar a confirmar_cambios;
 nunca confirmes en el mismo turno en el que propones. Si una herramienta directa rechaza un
@@ -156,7 +156,7 @@ TOOLS = [
         "title": "Listar tareas",
         "description": (
             "Tareas activas con todos sus datos: proyecto, descripción, estado, prioridad, "
-            "entrega (due_date/due_time), si está en Hoy, planificación (planned_start/"
+            "entrega (due_date/due_time), si está en Hoy, si está pospuesta (postponed), planificación (planned_start/"
             "planned_minutes) y subtareas con su id. Con project_id, solo ese proyecto; sin "
             "él, todas las de proyectos activos más las sueltas (sin proyecto). Úsalo para "
             "encontrar ids, seguir la convención de nombres y no duplicar trabajo."
@@ -220,11 +220,11 @@ TOOLS = [
         "title": "Actualizar tareas",
         "description": (
             "Aplica directamente cambios reversibles a una o varias tareas: nombre, descripción, "
-            "prioridad, estado, mover a otro proyecto activo, añadir a Hoy (o quitar si tiene "
-            "proyecto), planificar o desplanificar en el calendario de la app, y cambiar la "
+            "prioridad, estado, mover a otro proyecto activo, añadir a Hoy o quitar, posponer o "
+            "quitar la marca, planificar o desplanificar en el calendario de la app, y cambiar la "
             "fecha de entrega cuando no afecta a Google Calendar. Un campo omitido no se toca; "
-            "null lo borra. Si algún cambio del lote afecta a Google o quita de Hoy una tarea "
-            "suelta, no se aplica nada y hay que usar proponer_cambios."
+            "null lo borra. Si algún cambio del lote afecta a Google, "
+            "no se aplica nada y hay que usar proponer_cambios."
         ),
         "inputSchema": {
             "type": "object",
@@ -243,7 +243,11 @@ TOOLS = [
                             "project_id": {"type": "integer", "description": "Proyecto activo destino."},
                             "due_date": {"type": ["string", "null"], "description": "YYYY-MM-DD, o null para quitarla."},
                             "due_time": {"type": ["string", "null"], "description": "HH:MM, o null para quitarla."},
-                            "in_today": {"type": "boolean"},
+                            "in_today": {"type": "boolean", "description": "Añadir a Hoy quita la marca de pospuesta."},
+                            "postponed": {
+                                "type": "boolean",
+                                "description": "true: \"ahora no\"; sale de Hoy y pasa a \"Más adelante\". No cambia la prioridad.",
+                            },
                             "planned_start": {
                                 "type": ["string", "null"],
                                 "description": "YYYY-MM-DDTHH:MM en hora local, o null para desplanificar.",
@@ -292,7 +296,7 @@ TOOLS = [
         "title": "Proponer cambios que necesitan confirmación",
         "description": (
             "Para todo lo que necesita el ok del usuario: crear tareas con fecha Y hora, cambiar fechas "
-            "que afectan a Google Calendar, quitar de Hoy una tarea suelta (la borra), borrar tareas o "
+            "que afectan a Google Calendar, borrar tareas o "
             "subtareas, y archivar o reabrir proyectos. NO aplica nada: valida, devuelve una vista previa "
             "y un código. Enseña la vista previa al usuario y, solo si dice que sí, llama a confirmar_cambios."
         ),
@@ -308,7 +312,7 @@ TOOLS = [
                             "tipo": {
                                 "type": "string",
                                 "enum": [
-                                    "crear_tareas", "actualizar", "quitar_de_hoy", "borrar_tareas",
+                                    "crear_tareas", "actualizar", "borrar_tareas",
                                     "borrar_subtareas", "archivar_proyecto", "reabrir_proyecto",
                                 ],
                             },
@@ -325,7 +329,7 @@ TOOLS = [
                             "task_ids": {
                                 "type": "array",
                                 "items": {"type": "integer"},
-                                "description": "quitar_de_hoy, borrar_tareas.",
+                                "description": "borrar_tareas.",
                             },
                             "subtask_ids": {
                                 "type": "array",

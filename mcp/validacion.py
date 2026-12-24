@@ -21,7 +21,7 @@ PLANNED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
 
 CAMPOS_TAREA = (
     "name", "description", "priority", "status", "project_id",
-    "due_date", "due_time", "in_today", "planned_start", "planned_minutes",
+    "due_date", "due_time", "in_today", "postponed", "planned_start", "planned_minutes",
 )
 
 
@@ -113,6 +113,10 @@ def _errores_campos(cambio):
             errores.append("'due_time' necesita fecha: no se puede poner hora quitando la fecha.")
     if "in_today" in cambio and not isinstance(cambio["in_today"], bool):
         errores.append("'in_today' debe ser true o false.")
+    if "postponed" in cambio and not isinstance(cambio["postponed"], bool):
+        errores.append("'postponed' debe ser true o false.")
+    if cambio.get("in_today") is True and cambio.get("postponed") is True:
+        errores.append("una tarea no puede estar a la vez en Hoy ('in_today') y pospuesta ('postponed').")
     if cambio.get("planned_start") is not None:
         e = error_planned(cambio["planned_start"])
         if e:

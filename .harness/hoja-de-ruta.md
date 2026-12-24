@@ -61,7 +61,8 @@ Spec aprobada: `.harness/specs/pendientes-en-hoy.md`.
 
 ### Fase 2. Un calendario en el que confiar (mediana)
 - Leer varios calendarios de Google y elegir en Ajustes cuáles se ven, cada uno con su color.
-- Mostrar en Hoy la franja del día con las reuniones, para colocar ahí las tareas elegidas.
+- Mostrar en Hoy la línea de horas del día, con las reuniones y las tareas elegidas, que se arrastran a su hueco. Luis
+  la quiere desde el principio, sin pasar antes por una lista simple de reuniones (2026-12-24).
 - La escritura no cambia: solo las tareas con fecha y hora crean evento, y en el calendario principal.
 
 Solo Google: Luis no usa otros calendarios (confirmado el 2026-12-24). Teams queda para la versión de equipos.

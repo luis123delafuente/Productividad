@@ -5,6 +5,7 @@ from app.deps import SessionDep, TaskDep
 from app.models import Task
 from app.schemas import TaskReorderRequest, TaskRead, TodayResponse
 from app.services.archive_service import check_and_run_daily_today_reset
+from app.services.organized_days_service import count_organized_days, mark_day_organized
 from app.services.suggestions_service import get_suggestions
 
 router = APIRouter(prefix="/api/today", tags=["today"])
@@ -41,12 +42,16 @@ def get_today(session: SessionDep):
     return TodayResponse(
         selected=[_to_read(t) for t in sorted(selected, key=_order_key)],
         suggestions=[_to_read(t) for t in suggestions],
+        organized_days=count_organized_days(session),
     )
 
 
 @router.post("/{task_id}/add-suggestion", response_model=TaskRead)
 def add_suggestion_to_today(task: TaskDep, session: SessionDep):
+    if not task.in_today:
+        mark_day_organized(session)
     task.in_today = True
+    task.postponed = False
     session.add(task)
     session.commit()
     session.refresh(task)
@@ -71,5 +76,6 @@ def reorder_today(body: TaskReorderRequest, session: SessionDep):
             continue
         task.order_today = index
         session.add(task)
+    mark_day_organized(session)
     session.commit()
     return get_today(session)

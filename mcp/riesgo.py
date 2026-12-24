@@ -51,9 +51,6 @@ def motivos_cambio(actual, cambio):
     efecto = efecto_google_fecha(actual, cambio)
     if efecto:
         motivos.append(efecto)
-    quita_de_hoy = cambio.get("in_today") is False and "in_today" in cambio
-    if quita_de_hoy and actual.get("project_id") is None:
-        motivos.append("borra la tarea suelta (quitar de Hoy una tarea sin proyecto la elimina)")
     return motivos
 
 

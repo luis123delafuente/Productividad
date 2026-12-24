@@ -145,6 +145,10 @@ class TaskInTodayUpdate(SQLModel):
     in_today: bool
 
 
+class TaskPostponedUpdate(SQLModel):
+    postponed: bool
+
+
 class TaskReorderRequest(SQLModel):
     """Lista completa de ids ya en el orden final deseado (tal cual queda tras
     el drag & drop en el frontend), no una operacion incremental."""
@@ -161,7 +165,7 @@ class TaskRead(SQLModel):
     id: int
     project_id: Optional[int] = None
     project_name: Optional[str] = None
-    # Bloque del proyecto; solo lo rellena la agenda (para el color del bloque).
+    # Bloque del proyecto; solo lo rellenan la agenda (color) y las pendientes (filtro).
     category_id: Optional[int] = None
     name: str
     description: Optional[str] = None
@@ -175,10 +179,17 @@ class TaskRead(SQLModel):
     is_archived: bool
     archived_at: Optional[datetime] = None
     in_today: bool
+    postponed: bool = False
     google_event_id: Optional[str] = None
     calendar_sync_warning: Optional[str] = None
     subtasks: list[SubtaskRead] = []
     images: list[TaskImageRead] = []
+
+
+class PendingResponse(SQLModel):
+    urgentes: list[TaskRead]
+    pendientes: list[TaskRead]
+    mas_adelante: list[TaskRead]
 
 
 # ---- Reglas de color de eventos ----
@@ -232,6 +243,8 @@ class AgendaResponse(SQLModel):
 class TodayResponse(SQLModel):
     selected: list[TaskRead]
     suggestions: list[TaskRead]
+    # Dias organizados de los ultimos 10 laborables.
+    organized_days: int
 
 
 # ---- Calendar ----

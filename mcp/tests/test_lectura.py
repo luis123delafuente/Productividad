@@ -72,6 +72,7 @@ class TestListarTareas(EntornoIntegracion):
             "due_date": "2026-11-12",
             "due_time": None,
             "in_today": True,
+            "postponed": False,
             "planned_start": "2026-11-10T09:30",
             "planned_minutes": 45,
             "subtasks": [{"id": self.subtarea["id"], "name": "Paso A", "done": True}],

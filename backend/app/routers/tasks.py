@@ -5,17 +5,21 @@ from sqlmodel import select
 from app.deps import SessionDep, TaskDep
 from app.models import Project, Task
 from app.schemas import (
+    PendingResponse,
     TaskCreate,
     TaskDeleteResponse,
     TaskDueDateUpdate,
     TaskInTodayUpdate,
     TaskPlanningUpdate,
+    TaskPostponedUpdate,
     TaskRead,
     TaskStatusUpdate,
     TaskUpdate,
 )
 from app.services import calendar_service
 from app.services.archive_service import restore_task
+from app.services.organized_days_service import mark_day_organized
+from app.services.pending_service import get_pending
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 
@@ -37,6 +41,8 @@ def _to_read(task: Task, warning: str | None = None) -> TaskRead:
 def create_task(body: TaskCreate, session: SessionDep):
     task = Task(**body.model_dump())
     session.add(task)
+    if task.in_today:
+        mark_day_organized(session)
     session.commit()
     session.refresh(task)
 
@@ -66,6 +72,18 @@ def list_tasks(session: SessionDep, project_id: int | None = None, sin_proyecto:
     query = query.where(or_(Task.project_id.is_(None), Project.is_archived == False))  # noqa: E712
     tasks = session.exec(query.order_by(Task.project_id, Task.created_at)).all()
     return [_to_read(t) for t in tasks]
+
+
+@router.get("/pending", response_model=PendingResponse)
+def list_pending(session: SessionDep):
+    """Todas las tareas abiertas que no estan en Hoy, agrupadas y ordenadas."""
+
+    def read(task: Task) -> TaskRead:
+        item = _to_read(task)
+        item.category_id = task.project.category_id if task.project else None
+        return item
+
+    return {group: [read(t) for t in tasks] for group, tasks in get_pending(session).items()}
 
 
 @router.get("/{task_id}", response_model=TaskRead)
@@ -149,6 +167,8 @@ def update_task_planning(task: TaskDep, body: TaskPlanningUpdate, session: Sessi
     elif task.planned_minutes is None:
         task.planned_minutes = DEFAULT_PLANNED_MINUTES
 
+    if "planned_start" in sent and task.planned_start is not None:
+        mark_day_organized(session)
     session.add(task)
     session.commit()
     session.refresh(task)
@@ -157,18 +177,26 @@ def update_task_planning(task: TaskDep, body: TaskPlanningUpdate, session: Sessi
 
 @router.patch("/{task_id}/in_today", response_model=TaskRead)
 def update_task_in_today(task: TaskDep, body: TaskInTodayUpdate, session: SessionDep):
-    if not body.in_today and task.project_id is None:
-        # Una tarea suelta (sin proyecto) no vive en ningun otro sitio:
-        # quitarla de Hoy equivale a descartarla, no a "archivarla" en el vacio.
-        warning = None
-        if task.google_event_id:
-            warning = calendar_service.delete_event_for_task(session, task)
-        response = _to_read(task, warning)
-        session.delete(task)
-        session.commit()
-        return response
-
+    """Quitar de Hoy nunca borra: la tarea vuelve a Pendientes, tambien si es
+    una tarea suelta sin proyecto. No toca su evento de Google."""
+    if body.in_today:
+        if not task.in_today:
+            mark_day_organized(session)
+        task.postponed = False
     task.in_today = body.in_today
+    session.add(task)
+    session.commit()
+    session.refresh(task)
+    return _to_read(task)
+
+
+@router.patch("/{task_id}/postponed", response_model=TaskRead)
+def update_task_postponed(task: TaskDep, body: TaskPostponedUpdate, session: SessionDep):
+    """Posponer ("ahora no") saca la tarea de Hoy. NUNCA toca la prioridad, las
+    fechas ni Google Calendar."""
+    task.postponed = body.postponed
+    if body.postponed:
+        task.in_today = False
     session.add(task)
     session.commit()
     session.refresh(task)

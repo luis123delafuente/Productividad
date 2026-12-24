@@ -85,10 +85,9 @@ class TestProponerYConfirmar(EntornoIntegracion):
             exc.close()
             return False
 
-    def test_las_siete_operaciones_no_cambian_nada_hasta_confirmar(self):
+    def test_las_seis_operaciones_no_cambian_nada_hasta_confirmar(self):
         con_hora = self.nueva(name="Cita", due_date="2026-11-12", due_time="10:00")
         borrar = self.nueva(name="A borrar")
-        suelta = self.api("POST", "/tasks", {"project_id": None, "name": "Suelta", "in_today": True})
         con_sub = self.nueva(name="Con sub")
         sub = self.api("POST", f"/tasks/{con_sub['id']}/subtasks", {"name": "Sub"})
         otro = self.api("POST", "/projects", {"category_id": self.cat, "name": "A archivar"})
@@ -98,7 +97,6 @@ class TestProponerYConfirmar(EntornoIntegracion):
         payload = self.proponer([
             {"tipo": "crear_tareas", "project_id": self.p["id"], "tasks": [{"name": "Reunión", "due_date": "2026-11-20", "due_time": "09:30"}]},
             {"tipo": "actualizar", "cambios": [{"task_id": con_hora["id"], "due_date": "2026-11-19"}]},
-            {"tipo": "quitar_de_hoy", "task_ids": [suelta["id"]]},
             {"tipo": "borrar_tareas", "task_ids": [borrar["id"]]},
             {"tipo": "borrar_subtareas", "subtask_ids": [sub["id"]]},
             {"tipo": "archivar_proyecto", "project_id": otro["id"]},
@@ -107,14 +105,13 @@ class TestProponerYConfirmar(EntornoIntegracion):
         previa = "\n".join(payload["vista_previa"])
         self.assertIn("crea un evento en Google Calendar el 2026-11-20 a las 09:30", previa)
         self.assertIn("mueve el evento de Google Calendar a 2026-11-19 10:00", previa)
-        self.assertIn("borra la tarea suelta", previa)
         self.assertIn("Borra definitivamente la tarea", previa)
         self.assertIn("Sus eventos de Google se mantienen", previa)
         self.assertIn("sus tareas en Hoy siguen visibles", previa)
 
         # Nada ha cambiado todavía.
         self.assertEqual(self.api("GET", f"/tasks/{con_hora['id']}")["due_date"], "2026-11-12")
-        self.assertTrue(self.existe(suelta["id"]) and self.existe(borrar["id"]))
+        self.assertTrue(self.existe(borrar["id"]))
         self.assertEqual([s["name"] for s in self.api("GET", f"/tasks/{con_sub['id']}")["subtasks"]], ["Sub"])
         self.assertFalse(self.api("GET", f"/projects/{otro['id']}")["is_archived"])
         self.assertTrue(self.api("GET", f"/projects/{viejo['id']}")["is_archived"])
@@ -123,7 +120,7 @@ class TestProponerYConfirmar(EntornoIntegracion):
         resultado, es_error = self.confirmar(payload["codigo"])
         self.assertFalse(es_error, resultado)
         self.assertEqual(self.api("GET", f"/tasks/{con_hora['id']}")["due_date"], "2026-11-19")
-        self.assertFalse(self.existe(suelta["id"]) or self.existe(borrar["id"]))
+        self.assertFalse(self.existe(borrar["id"]))
         self.assertEqual(self.api("GET", f"/tasks/{con_sub['id']}")["subtasks"], [])
         self.assertTrue(self.api("GET", f"/projects/{otro['id']}")["is_archived"])
         self.assertFalse(self.api("GET", f"/projects/{viejo['id']}")["is_archived"])
@@ -170,7 +167,7 @@ class TestProponerYConfirmar(EntornoIntegracion):
     def test_misma_tarea_en_dos_operaciones(self):
         t = self.nueva(name="Doble")
         payload, es_error = self.llamar("proponer_cambios", {"operaciones": [
-            {"tipo": "quitar_de_hoy", "task_ids": [t["id"]]},
+            {"tipo": "actualizar", "cambios": [{"task_id": t["id"], "in_today": False}]},
             {"tipo": "borrar_tareas", "task_ids": [t["id"]]}]})
         self.assertTrue(es_error)
         self.assertIn("más de una operación", payload)

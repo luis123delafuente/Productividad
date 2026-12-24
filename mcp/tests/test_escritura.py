@@ -108,12 +108,20 @@ class TestCrearYActualizar(EntornoIntegracion):
         self.assertEqual(self.api("GET", f"/tasks/{a['id']}")["priority"], "Media")
         self.assertIsNone(self.api("GET", f"/tasks/{b['id']}")["due_time"])
 
-    def test_quitar_de_hoy_una_suelta_se_rechaza(self):
+    def test_quitar_de_hoy_una_suelta_no_la_borra(self):
         s = self.api("POST", "/tasks", {"project_id": None, "name": "Suelta", "in_today": True})
         payload, es_error = self.llamar("actualizar_tareas", {"cambios": [{"task_id": s["id"], "in_today": False}]})
-        self.assertTrue(es_error)
-        self.assertIn("borra la tarea suelta", payload)
-        self.assertTrue(self.api("GET", f"/tasks/{s['id']}")["in_today"])
+        self.assertFalse(es_error, payload)
+        self.assertFalse(self.api("GET", f"/tasks/{s['id']}")["in_today"])
+
+    def test_posponer_y_quitar_la_marca(self):
+        t = self.nueva(in_today=True)
+        payload, es_error = self.llamar("actualizar_tareas", {"cambios": [{"task_id": t["id"], "postponed": True}]})
+        self.assertFalse(es_error, payload)
+        self.assertTrue(payload["aplicados"][0]["tarea"]["postponed"])
+        self.assertFalse(self.api("GET", f"/tasks/{t['id']}")["in_today"])
+        self.llamar("actualizar_tareas", {"cambios": [{"task_id": t["id"], "postponed": False}]})
+        self.assertFalse(self.api("GET", f"/tasks/{t['id']}")["postponed"])
 
     def test_errores_de_validacion_no_aplican_nada(self):
         a = self.nueva(name="Intacta")

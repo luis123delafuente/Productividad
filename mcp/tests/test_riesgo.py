@@ -42,10 +42,8 @@ class TestAfectaGoogle(unittest.TestCase):
 
 
 class TestMotivos(unittest.TestCase):
-    def test_quitar_de_hoy_suelta_requiere_confirmacion(self):
-        motivos = motivos_cambio(SUELTA, {"in_today": False})
-        self.assertEqual(len(motivos), 1)
-        self.assertIn("borra la tarea suelta", motivos[0])
+    def test_quitar_de_hoy_suelta_es_directo(self):
+        self.assertEqual(motivos_cambio(SUELTA, {"in_today": False}), [])
 
     def test_quitar_de_hoy_con_proyecto_es_directo(self):
         self.assertEqual(motivos_cambio(SIN_HORA, {"in_today": False}), [])
@@ -54,7 +52,7 @@ class TestMotivos(unittest.TestCase):
         self.assertEqual(motivos_cambio(SUELTA, {"in_today": True}), [])
 
     def test_cambios_directos(self):
-        for cambio in ({"name": "x"}, {"status": "Terminado"}, {"planned_start": "2026-11-10T16:00"}, {"project_id": 2}):
+        for cambio in ({"name": "x"}, {"status": "Terminado"}, {"postponed": True}, {"planned_start": "2026-11-10T16:00"}, {"project_id": 2}):
             with self.subTest(cambio):
                 self.assertEqual(motivos_cambio(CON_HORA, cambio), [])
 
