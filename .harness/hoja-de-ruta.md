@@ -61,7 +61,8 @@ con el visto bueno de Luis. Falta usarla un día real (CA14) e instalarla en el 
 **Terminada cuando:** se elige el día completo sin salir de Hoy ni entrar en ningún proyecto.
 
 ### Fase 2. Un calendario en el que confiar (mediana)
-Spec aprobada: `.harness/specs/calendario.md`.
+Spec aprobada: `.harness/specs/calendario.md`. En la app de uso diario desde el 2026-12-24, con el visto bueno de Luis.
+Falta que vuelva a conectar Google (CA14) y planifique un día real completo (CA20).
 
 - Leer varios calendarios de Google y elegir en Ajustes cuáles se ven, cada uno con su color.
 - El día por horas, con las reuniones, vive solo en la pantalla Calendario. Hoy se queda con las tareas elegidas

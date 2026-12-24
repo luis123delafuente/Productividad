@@ -18,52 +18,52 @@ las 9:15, ajustar la duración es incómodo y los solapes no se leen.
 ## Criterios de aceptación
 
 ### Encontrar la tarea
-- [ ] CA1: La lista "Sin planificar" se sustituye por la de Pendientes de la fase 1, con la misma búsqueda y los mismos
+- [x] CA1: La lista "Sin planificar" se sustituye por la de Pendientes de la fase 1, con la misma búsqueda y los mismos
   filtros. Solo enseña tareas por colocar, en este orden: elegidas para Hoy, urgentes, el resto y "Más adelante" plegado.
   — pytest para el contenido y el orden; navegador para la búsqueda.
-- [ ] CA2: Cada tarea se arrastra desde la lista a su hueco y desaparece de la lista. Al soltarla otra vez en la lista,
+- [x] CA2: Cada tarea se arrastra desde la lista a su hueco y desaparece de la lista. Al soltarla otra vez en la lista,
   se desplanifica. — navegador.
-- [ ] CA3: La lista se pliega y se despliega, y la app recuerda cómo quedó. — navegador.
+- [x] CA3: La lista se pliega y se despliega, y la app recuerda cómo quedó. — navegador.
 
 ### Hora y duración
-- [ ] CA4: Al arrastrar, el bloque se ajusta de 5 en 5 minutos y enseña la hora mientras se mueve. Se puede dejar a las
+- [x] CA4: Al arrastrar, el bloque se ajusta de 5 en 5 minutos y enseña la hora mientras se mueve. Se puede dejar a las
   9:15 al primer intento. — test de la geometría y navegador.
-- [ ] CA5: El borde inferior del bloque se estira para cambiar la duración, de 5 en 5 minutos, con un mínimo de 5 y un
+- [x] CA5: El borde inferior del bloque se estira para cambiar la duración, de 5 en 5 minutos, con un mínimo de 5 y un
   máximo de 12 horas (los límites actuales). Mientras se estira, enseña la hora de fin y la duración. — navegador.
-- [ ] CA6: Al pulsar un bloque se pueden escribir la hora de inicio y la de fin, al minuto. Una hora de fin anterior a la de
+- [x] CA6: Al pulsar un bloque se pueden escribir la hora de inicio y la de fin, al minuto. Una hora de fin anterior a la de
   inicio no se guarda y se explica. — navegador.
-- [ ] CA7: Las horas ocupan más alto que ahora, para que 5 minutos sean manejables con el ratón (al menos 6 px), y el
+- [x] CA7: Las horas ocupan más alto que ahora, para que 5 minutos sean manejables con el ratón (al menos 6 px), y el
   calendario se abre a la altura de la hora actual. — navegador.
-- [ ] CA8: Si falla el guardado, el bloque vuelve a su sitio y se muestra un aviso. — navegador, con el backend de prueba
+- [x] CA8: Si falla el guardado, el bloque vuelve a su sitio y se muestra un aviso. — navegador, con el backend de prueba
   parado.
 
 ### Solapes
-- [ ] CA9: Dos cosas que coinciden van montadas: debajo la que más dura, a todo el ancho; encima la que menos, desplazada a la
+- [x] CA9: Dos cosas que coinciden van montadas: debajo la que más dura, a todo el ancho; encima la que menos, desplazada a la
   derecha. A igual duración, encima va la que empieza más tarde y, si empiezan a la vez, siempre la misma.
   — test de la geometría.
-- [ ] CA10: Nada queda tapado del todo: con 2 o 3 cosas a la vez, de cada una se ve al menos un 30 % del ancho en toda su
+- [x] CA10: Nada queda tapado del todo: con 2 o 3 cosas a la vez, de cada una se ve al menos un 30 % del ancho en toda su
   altura y se lee el principio de su nombre. — test de la geometría, y capturas de las vistas Día y Semana.
-- [ ] CA11: Al pasar el ratón, o al llegar con el teclado, la de debajo sale entera al frente. — navegador.
+- [x] CA11: Al pasar el ratón, o al llegar con el teclado, la de debajo sale entera al frente. — navegador.
 
 ### Hoy
-- [ ] CA12: La pantalla Hoy sigue enseñando solo las tareas elegidas, sin línea de horas, y Pendientes sale plegada mientras
+- [x] CA12: La pantalla Hoy sigue enseñando solo las tareas elegidas, sin línea de horas, y Pendientes sale plegada mientras
   Luis no la despliegue: ahora, la primera vez sale desplegada. — navegador.
-- [ ] CA13: Planificar una tarea para hoy la añade a Hoy. Quitarla del calendario no la quita de Hoy. — pytest.
-- [ ] CA21: Una tarea planificada para otro día entra en Hoy cuando llega ese día, una sola vez: si Luis la quita de Hoy, no
+- [x] CA13: Planificar una tarea para hoy la añade a Hoy. Quitarla del calendario no la quita de Hoy. — pytest.
+- [x] CA21: Una tarea planificada para otro día entra en Hoy cuando llega ese día, una sola vez: si Luis la quita de Hoy, no
   vuelve a entrar. — pytest con fechas fijas.
 
 ### Calendarios de Google
 - [ ] CA14: En Ajustes salen los calendarios de la cuenta, con su nombre, para elegir cuáles se ven y con qué color. De
   entrada solo se ve el principal, como ahora. — pytest con Google simulado y observación de Luis con su cuenta.
-- [ ] CA15: Un mismo evento presente en varios calendarios sale una sola vez. — pytest.
-- [ ] CA16: Si falla un calendario, se ven los demás y se avisa de cuál falta. — pytest.
-- [ ] CA17: Hasta que Luis vuelva a conectar la cuenta, todo sigue funcionando con el calendario principal, y Ajustes explica
+- [x] CA15: Un mismo evento presente en varios calendarios sale una sola vez. — pytest.
+- [x] CA16: Si falla un calendario, se ven los demás y se avisa de cuál falta. — pytest.
+- [x] CA17: Hasta que Luis vuelva a conectar la cuenta, todo sigue funcionando con el calendario principal, y Ajustes explica
   qué hacer. — pytest con la conexión actual.
-- [ ] CA18: Los eventos de Google siguen siendo de solo lectura, y lo que la app escribe en Google no cambia: solo tareas con
+- [x] CA18: Los eventos de Google siguen siendo de solo lectura, y lo que la app escribe en Google no cambia: solo tareas con
   fecha y hora, en el calendario principal. — tests actuales en verde.
 
 ### Cierre
-- [ ] CA19: `ver_agenda` devuelve los eventos de los calendarios elegidos. — tests del MCP con los dos Python.
+- [x] CA19: `ver_agenda` devuelve los eventos de los calendarios elegidos. — tests del MCP con los dos Python.
 - [ ] CA20: Luis planifica un día real completo, con al menos una tarea que no empiece ni a en punto ni a y media.
   — observación.
 
@@ -112,4 +112,5 @@ Tabla nueva con los calendarios elegidos y su color. Ninguna tabla existente cam
 
 ## Abierto
 
-Nada pendiente.
+En la app de uso diario desde el 2026-12-24, con el visto bueno de Luis. Faltan sus dos observaciones: CA14 (volver a
+conectar Google y elegir calendarios) y CA20 (planificar un día real completo).
