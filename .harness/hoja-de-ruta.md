@@ -89,6 +89,9 @@ cuenta).
 ### Fase 3. Dos semanas de uso real (sin desarrollo, salvo arreglos)
 **Se sigue adelante si:** se organizan al menos 8 de 10 días laborables. Si no, se busca la causa antes de añadir nada.
 
+Se apunta cada día en `.harness/registro-uso.md`: primero si la usa, y después si le resulta útil y cuánta fricción tiene
+(orden pedido por Luis).
+
 Aquí se decide también si hace falta una app de escritorio propia. Solo compensa si en estas semanas se echan en falta
 cosas que la app del Dock no da, como un atajo global para apuntar tareas o un icono en la barra de menús.
 
