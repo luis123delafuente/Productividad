@@ -72,7 +72,9 @@ Spec aprobada: `.harness/specs/pendientes-en-hoy.md`. Programada y probada el 20
     de la tarea (`BlockPopover.tsx`) cambia la duración, pero no la hora.
   - **Duración**: ajustarla es incómodo. Solo se puede con botones de 30, 60, 90 y 120 minutos o escribiendo los minutos
     en el panel; el bloque no se puede estirar en el calendario. Quiere una forma más directa.
-  - **Solapes**: dos cosas a la misma hora se ven muy mal, porque se reparten el ancho del día en columnas estrechas.
+  - **Solapes**: ahora se reparten el ancho del día en columnas estrechas y se ven muy mal. Decidido (2026-12-24): van
+    montados, con lo que menos dura encima de lo que más dura, y sin taparlo: siempre se tienen que poder ver y leer
+    los dos. Por definir en la spec: dos cosas de igual duración, y tres o más a la vez.
 - La escritura no cambia: solo las tareas con fecha y hora crean evento, y en el calendario principal.
 
 Solo Google: Luis no usa otros calendarios (confirmado el 2026-12-24). Teams queda para la versión de equipos.
