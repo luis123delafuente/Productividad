@@ -369,32 +369,37 @@ directamente esa URL en el navegador por defecto al hacer doble clic.
 3. Opcional, para tenerlo en el Dock: arrástralo desde el Escritorio hasta el
    lado derecho del Dock (la zona de documentos/carpetas).
 
-### 5.5 Barra de menús y atajo para apuntar
+### 5.5 App de Mac
 
-`deploy/barra` es una app pequeña de macOS (Swift, sin dependencias) que habla con la API local:
+`deploy/mac` es la app de macOS (Swift, sin dependencias). Necesita el servicio de §5.2 en marcha:
 
+- **Ventana propia**, sin navegador, con las mismas pantallas que sirve `localhost:8000` (WebKit). Recuerda tamaño y posición.
+  Los enlaces y el permiso de Google se abren en el navegador. Si el servidor no responde, lo dice y reintenta sola.
+- **Menús y atajos**: ⌘1 Hoy, ⌘2 Calendario, ⌘3 Archivo, ⌘, Ajustes, ⌘[ y ⌘] atrás y adelante, ⌘R recargar, ⌘N apuntar.
 - **⌃⌥N** desde cualquier programa abre una ventana para apuntar una tarea. Intro la guarda en la bandeja de entrada y
   Esc cierra sin perder lo escrito. No necesita permiso de accesibilidad.
 - **Icono en la barra de menús** con el número de tareas abiertas de Hoy y su lista. Se actualiza al abrirlo y cada 5 minutos.
 
-Instalar o actualizar (con la app cerrada, desde su menú → «Salir»):
+Al cerrar la ventana siguen el icono y el atajo; con ⌘Q se cierra todo.
+
+Instalar o actualizar (con la app cerrada, ⌘Q). Solo hace falta si cambia `deploy/mac`; los cambios del frontend llegan solos:
 
 ```bash
-deploy/barra/compilar.sh ~/Applications
-open ~/Applications/"Productividad Barra.app"
+deploy/mac/compilar.sh ~/Applications
+open ~/Applications/Productividad.app
 ```
 
-Para que arranque sola, en su menú: «Abrir al iniciar sesión».
+Para que arranque sola, sin abrir la ventana: menú Productividad → «Abrir al iniciar sesión».
 
 Pruebas, siempre contra un backend de prueba (se niegan a usar el puerto 8000, pero crean tareas donde apunten):
 
 ```bash
-cd deploy/barra
-swiftc -swift-version 5 Nucleo.swift Captura.swift pruebas/main.swift -o /tmp/pruebas-barra
-PRODUCTIVIDAD_API_URL=http://localhost:8123/api /tmp/pruebas-barra
+cd deploy/mac
+swiftc -swift-version 5 Nucleo.swift Captura.swift Ventana.swift pruebas/main.swift -o /tmp/pruebas-mac
+PRODUCTIVIDAD_API_URL=http://localhost:8123/api /tmp/pruebas-mac
 ```
 
-La demo necesita alguna tarea en Hoy. Con una carpeta como argumento, guarda ahí imágenes de la ventana.
+La demo necesita alguna tarea en Hoy. Con una carpeta como argumento, guarda ahí imágenes de las ventanas.
 
 ## Decisiones de arquitectura
 

@@ -58,8 +58,9 @@ asistente es Claude (Desktop y Code) a través del servidor MCP de `mcp/`.
   (`~/.claude/settings.json`) ni a "permitir siempre" en Desktop. Las anotaciones las fija la tabla `ANOTACIONES`.
 - **Contrato API ↔ MCP**: cambiar `TaskCreate`/`TaskUpdate`, los enums de `priority`/`status`, los endpoints de
   tareas, subtareas, agenda o proyectos obliga a revisar `mcp/` y a reiniciar Desktop y Code (cargan el código al arrancar).
-- **Contrato API ↔ barra de menús** (`deploy/barra`, README §5.5): usa `GET /today` (`selected`: `name`, `status`, `blocked`) y
-  `POST /tasks` solo con `name`. Si cambian, hay que recompilarla. Sus pruebas nunca van contra el puerto 8000.
+- **Contrato API ↔ app de Mac** (`deploy/mac`, README §5.5): usa `GET /today` (`selected`: `name`, `status`, `blocked`) y
+  `POST /tasks` solo con `name`; su menú cambia de pantalla pulsando los enlaces de `.sidebar`. Si cambian, hay que revisarla y
+  recompilarla. Sus pruebas nunca van contra el puerto 8000.
 - **Desktop y TCC**: lanzar `mcp/server.py` con `/usr/bin/python3` directo desde Desktop falla
   (`Operation not permitted`) porque el repo está en el Escritorio; se lanza vía `/bin/bash`.
 - **Varios calendarios**: `GoogleCalendarPref` guarda los elegidos en Ajustes (el principal, con id `primary`; sin fila,

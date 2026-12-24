@@ -1,5 +1,6 @@
-// Pruebas de la barra contra un backend de prueba. Uso: ver README §5.5. Nunca contra localhost:8000.
+// Pruebas de la app de Mac contra un backend de prueba. Uso: ver README §5.5. Nunca contra localhost:8000.
 import AppKit
+import WebKit
 
 var fallos = 0
 func comprobar(_ que: String, _ bien: Bool) {
@@ -24,6 +25,11 @@ precondition(api.base.port != 8000, "Las pruebas no usan la app real")
 comprobar("limpia espacios y saltos de línea", nombreLimpio("  comprar \n pan ") == "comprar pan")
 comprobar("vacío no se apunta", nombreLimpio(" \n ") == nil)
 comprobar("recorta nombres largos", recortado(String(repeating: "a", count: 90)).count == 60)
+
+func deLaApp(_ url: String) -> Bool { esDeLaApp(URL(string: url)!, URL(string: "http://localhost:8000/")!) }
+comprobar("las pantallas se quedan en la ventana", deLaApp("http://localhost:8000/proyecto/3") && deLaApp("http://localhost:8000"))
+comprobar("lo de fuera va al navegador", !["https://accounts.google.com/o/oauth2/v2/auth", "http://localhost:3000/",
+    "http://localhost.malo.es:8000/", "https://localhost:8000/", "mailto:a@b.es"].contains(where: deLaApp))
 
 let antes = try! esperar { api.hoy($0) }.get()
 comprobar("lee las tareas de Hoy", !antes.selected.isEmpty && antes.abiertas.count <= antes.selected.count)
@@ -76,6 +82,37 @@ if CommandLine.arguments.count > 1 {
         let destino = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("captura-\(nombre).png")
         try! imagen.representation(using: .png, properties: [:])!.write(to: destino)
     }
+}
+// La ventana principal, con la página de verdad dentro.
+func js(_ v: Ventana, _ codigo: String) -> String {
+    esperar { fin in v.pagina.evaluateJavaScript(codigo) { valor, _ in fin(valor as? String ?? "") } }
+}
+func titulo(_ v: Ventana) -> String { js(v, "document.querySelector('h1')?.textContent ?? ''") }
+var fuera: [URL] = []
+let principal = Ventana(web: api.web, abrirFuera: { fuera.append($0) })
+principal.mostrar()
+comprobar("carga la app", esperar { titulo(principal) == "Hoy" })
+principal.ir("/calendario")
+comprobar("el menú cambia de pantalla", esperar { js(principal, "location.pathname") == "/calendario" })
+_ = js(principal, "const a = document.createElement('a'); a.href = 'https://example.com/a'; a.target = '_blank'; document.body.append(a); a.click(); ''")
+comprobar("un enlace se abre fuera", esperar { fuera.map(\.absoluteString) == ["https://example.com/a"] })
+_ = js(principal, "location.href = 'https://accounts.google.com/x'; ''")
+comprobar("el permiso de Google se pide fuera", esperar { fuera.count == 2 } && js(principal, "location.pathname") == "/calendario")
+principal.close()
+principal.mostrar()
+comprobar("al cerrarla y abrirla sigue donde estaba", js(principal, "location.pathname") == "/calendario")
+principal.ir("/")
+_ = esperar { titulo(principal) == "Hoy" }
+
+let sinServidor = Ventana(web: URL(string: "http://127.0.0.1:1/")!, abrirFuera: { _ in })
+sinServidor.mostrar()
+comprobar("sin servidor lo dice", esperar { !sinServidor.espera.isHidden })
+comprobar("con servidor no", principal.espera.isHidden)
+
+if CommandLine.arguments.count > 1 {
+    let imagen: NSImage? = esperar { fin in principal.pagina.takeSnapshot(with: nil) { i, _ in fin(i) } }
+    let png = NSBitmapImageRep(data: imagen!.tiffRepresentation!)!.representation(using: .png, properties: [:])!
+    try! png.write(to: URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("ventana.png"))
 }
 print("\(fallos) fallos")
 exit(fallos == 0 ? 0 : 1)

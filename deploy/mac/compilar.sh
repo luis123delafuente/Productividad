@@ -1,12 +1,12 @@
 #!/bin/bash
-# Compila la app de la barra de menús. Uso: compilar.sh <carpeta de destino>
+# Compila la app de Mac. Uso: compilar.sh <carpeta de destino>
 set -euo pipefail
 aqui="$(cd "$(dirname "$0")" && pwd)"
-app="${1:?Falta la carpeta de destino}/Productividad Barra.app"
+app="${1:?Falta la carpeta de destino}/Productividad.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos14.0" \
-  "$aqui/Nucleo.swift" "$aqui/Captura.swift" "$aqui/main.swift" -o "$app/Contents/MacOS/ProductividadBarra"
+  "$aqui/Nucleo.swift" "$aqui/Captura.swift" "$aqui/Ventana.swift" "$aqui/main.swift" -o "$app/Contents/MacOS/Productividad"
 cp "$aqui/Info.plist" "$app/Contents/"
 
 iconos="$(mktemp -d)/Icono.iconset"

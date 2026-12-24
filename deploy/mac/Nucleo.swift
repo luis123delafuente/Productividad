@@ -1,6 +1,6 @@
 import Foundation
 
-/// Lo que la barra necesita de la app. Habla solo con la API local, igual que el servidor MCP.
+/// Lo que la app de Mac necesita del servidor. Habla solo con la API local, igual que el servidor MCP.
 struct TareaHoy: Decodable, Equatable {
     let name: String
     let status: String
@@ -67,6 +67,12 @@ struct API {
             }
         }.resume()
     }
+}
+
+/// Si la dirección es de la propia app. Lo demás (enlaces, el permiso de Google) se abre en el navegador:
+/// Google no deja dar permiso desde una ventana incrustada, y el servidor recibe la respuesta igual.
+func esDeLaApp(_ url: URL, _ web: URL) -> Bool {
+    url.scheme == web.scheme && url.host == web.host && url.port == web.port
 }
 
 /// nil si no hay nada que apuntar.
