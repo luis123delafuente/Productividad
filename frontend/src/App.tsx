@@ -8,6 +8,7 @@ import { TaskDialog } from "./components/TaskDialog";
 import { OpenTaskContext } from "./lib/openTask";
 import type { Task } from "./api/types";
 import { CalendarReauthBanner } from "./components/CalendarReauthBanner";
+import { NewVersionNotice } from "./components/NewVersionNotice";
 
 function Sidebar() {
   const { data: categories } = useCategories();
@@ -80,6 +81,7 @@ export function App() {
           <Outlet />
         </main>
       </div>
+      <NewVersionNotice />
       {open?.page === page && <TaskDialog key={open.task.id} initial={open.task} onClose={closeTask} />}
     </OpenTaskContext.Provider>
   );
