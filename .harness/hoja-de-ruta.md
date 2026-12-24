@@ -45,8 +45,8 @@ Hecha en la rama `fase-0-imagenes` el 2026-12-24. Servicio reiniciado y primera 
 **Terminada cuando:** el árbol de git está limpio y una imagen se recupera desde una copia.
 
 ### Fase 1. Organizar el día desde una sola pantalla (mediana)
-Spec aprobada: `.harness/specs/pendientes-en-hoy.md`. Programada y probada el 2026-12-24 en la rama
-`feature/pendientes-en-hoy`; falta el visto bueno de Luis para pasarla a la app de uso diario.
+Spec aprobada: `.harness/specs/pendientes-en-hoy.md`. En la app de uso diario desde el 2026-12-24,
+con el visto bueno de Luis. Falta usarla un día real (CA14) e instalarla en el Dock (CA15).
 
 - En **Hoy**, junto a lo elegido, una lista **Pendientes** con todas las tareas abiertas de todos los proyectos.
 - Buscar, filtrar por bloque, proyecto y prioridad, y pasar una tarea a Hoy con un clic o con el teclado.
@@ -61,9 +61,11 @@ Spec aprobada: `.harness/specs/pendientes-en-hoy.md`. Programada y probada el 20
 **Terminada cuando:** se elige el día completo sin salir de Hoy ni entrar en ningún proyecto.
 
 ### Fase 2. Un calendario en el que confiar (mediana)
+Spec aprobada: `.harness/specs/calendario.md`.
+
 - Leer varios calendarios de Google y elegir en Ajustes cuáles se ven, cada uno con su color.
-- Mostrar en Hoy la línea de horas del día, con las reuniones y las tareas elegidas, que se arrastran a su hueco. Luis
-  la quiere desde el principio, sin pasar antes por una lista simple de reuniones (2026-12-24).
+- El día por horas, con las reuniones, vive solo en la pantalla Calendario. Hoy se queda con las tareas elegidas
+  (decidido el 2026-12-24).
 - Rehacer cómo se planifica en el calendario actual, que funciona pero a Luis no le resulta práctico (2026-12-24):
   - **Encontrar las tareas**: arrastrar le va bien; lo que le cuesta es buscarlas en la lista "Sin planificar". Propuesta:
     sustituirla por la misma lista de Pendientes de la fase 1 (búsqueda, filtros, urgentes arriba, "Más adelante"
