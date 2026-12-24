@@ -117,6 +117,10 @@ class TaskCreate(SQLModel):
     due_date: Optional[date] = None
     due_time: Optional[time] = None
     in_today: bool = False
+    # Espera a alguien desde el principio (ver TaskWaitingUpdate).
+    waiting_for: Optional[str] = Field(default=None, max_length=300)
+    waiting_on: Optional[str] = Field(default=None, max_length=120)
+    follow_up_date: Optional[date] = None
 
 
 class TaskUpdate(SQLModel):

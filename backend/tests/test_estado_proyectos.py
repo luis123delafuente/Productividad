@@ -94,6 +94,16 @@ def test_una_espera_necesita_que_se_espera(client, session):
     assert _esperar(client, task, waiting_for="x").status_code == 409
 
 
+def test_crear_ya_con_la_espera(client, session, project):
+    espera = {"waiting_for": " el logo ", "waiting_on": "Ana", "follow_up_date": str(MANANA)}
+    datos = client.post("/api/tasks", json={"project_id": project.id, "name": "t", **espera}).json()
+    assert (datos["waiting_for"], datos["waiting_on"], datos["follow_up_date"]) == ("el logo", "Ana", str(MANANA))
+    assert (datos["blocked"], datos["status"], _grupos(client)["bloqueadas"]) == (True, "Pendiente", ["t"])
+
+    assert client.post("/api/tasks", json={"name": "x", "waiting_on": "Ana"}).status_code == 422
+    assert client.post("/api/tasks", json={"name": "x"}).json()["blocked"] is False
+
+
 def test_terminar_quita_la_espera(client, session, project):
     task = _add(session, project_id=project.id, name="t", waiting_for="x", waiting_on="Ana", follow_up_date=HOY)
     datos = client.patch(f"/api/tasks/{task.id}/status", json={"status": "Terminado"}).json()

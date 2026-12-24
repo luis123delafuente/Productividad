@@ -34,6 +34,12 @@ DEFAULT_PLANNED_MINUTES = 60
 @router.post("", response_model=TaskRead, status_code=201)
 def create_task(body: TaskCreate, session: SessionDep):
     task = Task(**body.model_dump())
+    task.waiting_for = (task.waiting_for or "").strip() or None
+    task.waiting_on = (task.waiting_on or "").strip() or None
+    if task.waiting_for is None and (task.waiting_on or task.follow_up_date):
+        raise HTTPException(status_code=422, detail="Falta qué se espera (waiting_for).")
+    if task.status == TaskStatus.terminado:
+        clear_waiting(task)
     session.add(task)
     if task.in_today:
         mark_day_organized(session)

@@ -18,6 +18,10 @@ export function TaskForm({ projectId }: { projectId: number }) {
   const [priority, setPriority] = useState<TaskPriority>("Media");
   const [dueDate, setDueDate] = useState("");
   const [dueTime, setDueTime] = useState("");
+  const [waits, setWaits] = useState(false);
+  const [waitingFor, setWaitingFor] = useState("");
+  const [waitingOn, setWaitingOn] = useState("");
+  const [followUp, setFollowUp] = useState("");
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -73,7 +77,7 @@ export function TaskForm({ projectId }: { projectId: number }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || submitting) return;
+    if (!name.trim() || (waits && !waitingFor.trim()) || submitting) return;
     setSubmitting(true);
     setImageError(null);
     try {
@@ -85,6 +89,11 @@ export function TaskForm({ projectId }: { projectId: number }) {
         due_date: dueDate || null,
         // Una hora sin dia no significa nada; el backend la descarta igual.
         due_time: (dueDate && dueTime) || null,
+        ...(waits && {
+          waiting_for: waitingFor.trim(),
+          waiting_on: waitingOn.trim() || null,
+          follow_up_date: followUp || null,
+        }),
       });
 
       const errors: string[] = [];
@@ -104,6 +113,7 @@ export function TaskForm({ projectId }: { projectId: number }) {
       setPriority("Media");
       setDueDate("");
       setDueTime("");
+      clearWaiting();
       clearPending();
       if (errors.length > 0) {
         setImageError(`Tarea creada, pero falló alguna imagen: ${errors[0]}`);
@@ -115,7 +125,15 @@ export function TaskForm({ projectId }: { projectId: number }) {
     }
   }
 
+  function clearWaiting() {
+    setWaits(false);
+    setWaitingFor("");
+    setWaitingOn("");
+    setFollowUp("");
+  }
+
   function handleCancel() {
+    clearWaiting();
     clearPending();
     setImageError(null);
     setOpen(false);
@@ -172,6 +190,10 @@ export function TaskForm({ projectId }: { projectId: number }) {
         title={dueDate ? "Hora de entrega (opcional): con hora, se añade a tu Google Calendar" : "Pon antes una fecha"}
         onChange={(e) => setDueTime(e.target.value)}
       />
+      <label className="task-form__waits">
+        <input type="checkbox" checked={waits} onChange={(e) => (e.target.checked ? setWaits(true) : clearWaiting())} />
+        Espera a alguien
+      </label>
       <button type="submit" className="btn btn--primary" disabled={submitting}>
         {submitting ? "Creando..." : "Crear"}
       </button>
@@ -179,6 +201,28 @@ export function TaskForm({ projectId }: { projectId: number }) {
         Cancelar
       </button>
 
+      {waits && (
+        <div className="task-form__waiting">
+          <input
+            autoFocus
+            required
+            maxLength={300}
+            placeholder="Qué esperas"
+            value={waitingFor}
+            onChange={(e) => setWaitingFor(e.target.value)}
+          />
+          <input
+            maxLength={120}
+            placeholder="De quién (opcional)"
+            value={waitingOn}
+            onChange={(e) => setWaitingOn(e.target.value)}
+          />
+          <label className="task-form__waits">
+            Reclamar el
+            <input type="date" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+          </label>
+        </div>
+      )}
       {pendingImages.length > 0 && (
         <div className="task-form__images">
           {pendingImages.map((item) => (

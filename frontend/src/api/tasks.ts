@@ -11,6 +11,9 @@ export interface TaskCreateInput {
   due_date?: string | null;
   due_time?: string | null;
   in_today?: boolean;
+  waiting_for?: string | null;
+  waiting_on?: string | null;
+  follow_up_date?: string | null;
 }
 
 export interface WaitingInput {

@@ -134,6 +134,7 @@ El plan manda sobre la app y la app no escribe en el plan. Así no puede estrope
   regla de la fase 1 es que una fecha cercana no se esconde.
 - 2026-12-24 (al programar): si Luis cambia en la app una espera que vino del plan, se respeta hasta que cambie esa línea del plan.
 - 2026-12-24 (al programar): la primera sincronización se hace con la herramienta `sincronizar_plan`; el hook no actúa antes.
+- 2026-12-24 (Luis): la espera también se puede poner al crear la tarea, como campo opcional (CA1).
 
 ## Abierto
 
