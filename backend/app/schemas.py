@@ -192,6 +192,10 @@ class PendingResponse(SQLModel):
     mas_adelante: list[TaskRead]
 
 
+class PlaceableResponse(PendingResponse):
+    hoy: list[TaskRead]
+
+
 # ---- Reglas de color de eventos ----
 class ColorRuleCreate(SQLModel):
     keyword: str = Field(max_length=60)
@@ -223,6 +227,9 @@ class AgendaEvent(SQLModel):
     start: str
     end: Optional[str] = None
     all_day: bool
+    calendar_id: str = "primary"
+    calendar_name: str = ""
+    color: Optional[str] = None
 
 
 class AgendaGoogleStatus(SQLModel):
@@ -230,6 +237,8 @@ class AgendaGoogleStatus(SQLModel):
     needs_reauth: bool = False
     # Conectado y con token valido, pero la lectura de eventos fallo.
     error: bool = False
+    # Nombres de los calendarios que no se pudieron leer (los demas si).
+    failed_calendars: list[str] = []
 
 
 class AgendaResponse(SQLModel):
@@ -252,6 +261,29 @@ class CalendarStatus(SQLModel):
     connected: bool
     needs_reauth: bool = False
     google_account_email: Optional[str] = None
+
+
+class GoogleCalendarUpdate(SQLModel):
+    id: str = Field(min_length=1, max_length=300)
+    name: str = Field(max_length=300)
+    visible: bool
+    color: Optional[str] = None
+
+    _validate_color = field_validator("color")(_check_hex_color)
+
+
+class GoogleCalendarRead(SQLModel):
+    id: str
+    name: str
+    visible: bool
+    color: Optional[str] = None
+
+
+class GoogleCalendarsResponse(SQLModel):
+    # Falta el permiso de listar: hay que volver a conectar la cuenta.
+    needs_permission: bool = False
+    error: bool = False
+    calendars: list[GoogleCalendarRead] = []
 
 
 class CalendarAuthUrl(SQLModel):

@@ -15,8 +15,8 @@ export function TodayView() {
   const { data, isLoading } = useToday();
   const reorderToday = useReorderToday();
   const { data: pending } = usePending();
-  // Desplegadas para elegir el día y plegadas para centrarse en él; se recuerda la última elección.
-  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem(PANEL_KEY) !== "plegado");
+  // Plegadas para centrarse en el día; se despliegan para elegirlo y se recuerda la última elección.
+  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem(PANEL_KEY) === "desplegado");
   const [focusSearch, setFocusSearch] = useState(false);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 

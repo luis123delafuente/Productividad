@@ -1,3 +1,6 @@
+from unittest import TestCase, mock
+
+import server
 from tests._entorno import EntornoIntegracion
 
 
@@ -66,3 +69,29 @@ class TestVerAgenda(EntornoIntegracion):
         self.assertFalse(es_error, payload)
         import datetime
         self.assertEqual(payload["desde"], datetime.date.today().isoformat())
+
+
+class TestCalendariosElegidos(TestCase):
+    """Con la API simulada: en el entorno de integración Google no está conectado."""
+
+    def test_eventos_de_varios_calendarios_y_aviso_del_que_falta(self):
+        evento = {"id": "a", "start": "2026-11-10T10:00:00+01:00", "end": None, "all_day": False}
+        google = {"connected": True, "needs_reauth": False, "error": False, "failed_calendars": ["Familia"]}
+        respuestas = {
+            "/today": {"selected": [], "suggestions": []},
+            "/tasks": [],
+            "/agenda?start=2026-11-10&days=2": {
+                "blocks": [], "deadlines": [], "google": google,
+                "events": [
+                    {**evento, "summary": "Mía", "calendar_name": "Principal"},
+                    {**evento, "summary": "Del equipo", "calendar_name": "Equipo"},
+                ],
+            },
+        }
+        with mock.patch.object(server, "request", lambda metodo, ruta: respuestas[ruta]):
+            datos = server.tool_ver_agenda({"desde": "2026-11-10"})
+        self.assertEqual(
+            [(e["summary"], e["calendar"]) for e in datos["google_events"]],
+            [("Mía", "Principal"), ("Del equipo", "Equipo")],
+        )
+        self.assertEqual(datos["google"]["failed_calendars"], ["Familia"])

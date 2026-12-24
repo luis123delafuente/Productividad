@@ -88,7 +88,7 @@ cambio porque necesita confirmación, no insistas ni lo trocees para colarlo: us
 Para "¿qué tengo hoy?" u "organiza mi día": llama a ver_agenda con dias=2. Menciona los eventos
 con hora, lo que vence hoy y mañana y las vencidas. Propón un plan por franjas horarias que no
 pisen ningún evento con hora. El plan es texto; si el usuario quiere aplicarlo (planificar
-bloques, añadir a Hoy), usa actualizar_tareas.
+bloques, añadir a Hoy), usa actualizar_tareas. Planificar una tarea para hoy ya la añade a Hoy.
 
 ## Seguridad
 
@@ -177,8 +177,9 @@ TOOLS = [
         "description": (
             "Lo necesario para organizar el día o la semana: tareas de Hoy (seleccionadas y "
             "sugeridas), bloques planificados en el calendario de la app, entregas del rango, "
-            "tareas vencidas sin terminar (de cualquier prioridad) y eventos de Google Calendar "
-            "con su hora. Para \"¿qué tengo hoy?\" u \"organiza mi día\", úsalo con dias=2."
+            "tareas vencidas sin terminar (de cualquier prioridad) y eventos de los "
+            "calendarios de Google elegidos en Ajustes, con su hora y su calendario. Si en google.failed_calendars "
+            "sale alguno, avisa de que faltan sus eventos. Para \"¿qué tengo hoy?\" u \"organiza mi día\", úsalo con dias=2."
         ),
         "inputSchema": {
             "type": "object",
@@ -510,7 +511,8 @@ def tool_ver_agenda(arguments):
         "deadlines": [task_view(t) for t in agenda["deadlines"]],
         "overdue": [task_view(t) for t in overdue],
         "google_events": [
-            {"summary": e["summary"], "start": e["start"], "end": e.get("end"), "all_day": e["all_day"]}
+            {"summary": e["summary"], "start": e["start"], "end": e.get("end"), "all_day": e["all_day"],
+             "calendar": e.get("calendar_name")}
             for e in agenda["events"]
         ],
         "google": agenda["google"],

@@ -8,7 +8,13 @@ from fastapi.responses import RedirectResponse
 from app.config import get_settings
 from app.deps import SessionDep
 from app.models import GoogleToken
-from app.schemas import CalendarAuthUrl, CalendarStatus
+from app.schemas import (
+    CalendarAuthUrl,
+    CalendarStatus,
+    GoogleCalendarRead,
+    GoogleCalendarsResponse,
+    GoogleCalendarUpdate,
+)
 from app.services import calendar_service
 
 router = APIRouter(prefix="/api/calendar", tags=["calendar"])
@@ -91,6 +97,20 @@ def get_status(session: SessionDep):
         needs_reauth=token.needs_reauth,
         google_account_email=token.google_account_email,
     )
+
+
+@router.get("/calendars", response_model=GoogleCalendarsResponse)
+def list_calendars(session: SessionDep):
+    if not calendar_service.can_list_calendars(session):
+        return GoogleCalendarsResponse(needs_permission=True)
+    calendars = calendar_service.list_calendars(session)
+    return GoogleCalendarsResponse(error=calendars is None, calendars=calendars or [])
+
+
+@router.put("/calendars", response_model=GoogleCalendarRead)
+def update_calendar(body: GoogleCalendarUpdate, session: SessionDep):
+    calendar_service.save_calendar_pref(session, body.id, body.name, body.visible, body.color)
+    return body
 
 
 @router.post("/disconnect")

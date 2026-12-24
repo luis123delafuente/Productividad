@@ -18,20 +18,33 @@ Reglas de negocio (no negociables, ver plan / requisitos del usuario):
 """
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from urllib.parse import quote
 
 import httpx
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.config import get_settings
-from app.models import GoogleToken, Task
+from app.models import GoogleCalendarPref, GoogleToken, Task
 
 logger = logging.getLogger(__name__)
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
-EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
-CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email"
+CALENDARS_URL = "https://www.googleapis.com/calendar/v3/calendars"
+# Escritura: siempre y solo en el calendario principal.
+EVENTS_URL = f"{CALENDARS_URL}/primary/events"
+CALENDAR_LIST_URL = "https://www.googleapis.com/calendar/v3/users/me/calendarList"
+CALENDAR_LIST_SCOPE = "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+CALENDAR_SCOPE = (
+    "https://www.googleapis.com/auth/calendar.events "
+    f"{CALENDAR_LIST_SCOPE} "
+    "https://www.googleapis.com/auth/userinfo.email"
+)
+PRIMARY_ID = "primary"
+PRIMARY_NAME = "Principal"
 
 
 class CalendarSyncError(Exception):
@@ -100,6 +113,8 @@ def disconnect(session: Session) -> None:
     token.needs_reauth = False
     token.google_account_email = None
     session.add(token)
+    for pref in session.exec(select(GoogleCalendarPref)).all():
+        session.delete(pref)
     session.commit()
 
 
@@ -250,59 +265,159 @@ def update_event_for_task(session: Session, task: Task) -> str | None:
         return "No se pudo actualizar el evento en Google Calendar. La fecha se guardo igualmente."
 
 
-def list_events(session: Session, start_day: date, end_day: date) -> list[dict] | None:
-    """Lectura (no escritura) de los eventos del calendario principal en el
-    rango [start_day, end_day), para el calendario de la app.
+@dataclass
+class EventsRead:
+    """Eventos leidos y nombres de los calendarios que no respondieron."""
 
-    Devuelve eventos con hora y de todo el dia, ya expandidos (recurrentes
-    incluidos) y sin cancelados: `{id, summary, start, end, all_day}`, con
-    start/end en ISO 8601 (`dateTime`) o fecha (`date`) segun `all_day`.
-    Devuelve None si Google no esta conectado o si la llamada falla (mismo
-    criterio de "no bloquear" que el resto de este modulo).
-    """
+    events: list[dict]
+    failed: list[str] = field(default_factory=list)
+
+
+def can_list_calendars(session: Session) -> bool:
+    """Las conexiones de antes de poder elegir calendarios no tienen el permiso."""
+    token = session.get(GoogleToken, 1)
+    return token is not None and CALENDAR_LIST_SCOPE in (token.scope or "").split()
+
+
+def list_calendars(session: Session) -> list[dict] | None:
+    """Calendarios de la cuenta con lo elegido en Ajustes, el principal primero.
+    None si Google no responde."""
     access_token = _get_valid_access_token(session)
     if access_token is None:
         return None
-
-    time_min = datetime.combine(start_day, time.min).astimezone().isoformat()
-    time_max = datetime.combine(end_day, time.min).astimezone().isoformat()
-
     try:
         response = httpx.get(
-            EVENTS_URL,
+            CALENDAR_LIST_URL,
             headers={"Authorization": f"Bearer {access_token}"},
-            params={
-                "timeMin": time_min,
-                "timeMax": time_max,
-                "singleEvents": "true",
-                "orderBy": "startTime",
-                "maxResults": 250,
-            },
+            params={"maxResults": 250},
             timeout=10,
         )
         response.raise_for_status()
         items = response.json().get("items", [])
     except httpx.HTTPError as exc:
-        logger.warning("Fallo leyendo eventos de calendario: %s", exc)
+        logger.warning("Fallo leyendo la lista de calendarios: %s", exc)
         return None
 
-    events = []
+    prefs = {p.id: p for p in session.exec(select(GoogleCalendarPref)).all()}
+    calendars = []
     for item in items:
-        if item.get("status") == "cancelled":
-            continue
-        start = item.get("start", {})
-        end = item.get("end", {})
-        all_day = "dateTime" not in start
-        events.append(
+        primary = bool(item.get("primary"))
+        calendar_id = PRIMARY_ID if primary else item["id"]
+        pref = prefs.pop(calendar_id, None)
+        calendars.append(
             {
-                "id": item.get("id"),
-                "summary": item.get("summary", "(sin titulo)"),
-                "start": start.get("date") if all_day else start["dateTime"],
-                "end": end.get("date") if all_day else end.get("dateTime"),
-                "all_day": all_day,
+                "id": calendar_id,
+                "name": PRIMARY_NAME if primary else item.get("summaryOverride") or item.get("summary") or item["id"],
+                "visible": pref.visible if pref else primary,
+                # El principal sale en gris de entrada, como siempre; los demas, con su color de Google.
+                "color": pref.color if pref else None if primary else item.get("backgroundColor"),
             }
         )
-    return events
+    # Los que ya no estan en la cuenta fallarian en cada lectura sin poder quitarlos.
+    for gone in prefs.values():
+        if gone.id != PRIMARY_ID:
+            session.delete(gone)
+    session.commit()
+    return sorted(calendars, key=lambda c: (c["id"] != PRIMARY_ID, c["name"].lower()))
+
+
+def save_calendar_pref(session: Session, calendar_id: str, name: str, visible: bool, color: str | None) -> None:
+    session.merge(GoogleCalendarPref(id=calendar_id, name=name, visible=visible, color=color))
+    session.commit()
+
+
+def _visible_calendars(session: Session) -> list[GoogleCalendarPref]:
+    """Los elegidos, el principal primero (manda al quitar eventos repetidos)."""
+    prefs = session.exec(select(GoogleCalendarPref).order_by(GoogleCalendarPref.name)).all()
+    primary = next((p for p in prefs if p.id == PRIMARY_ID), None)
+    if primary is None:
+        primary = GoogleCalendarPref(id=PRIMARY_ID, name=PRIMARY_NAME, visible=True)
+    return [c for c in (primary, *(p for p in prefs if p.id != PRIMARY_ID)) if c.visible]
+
+
+def _event_key(item: dict) -> tuple:
+    """El mismo evento en otro calendario comparte iCalUID; las repeticiones de
+    una serie tambien, asi que cuenta ademas el instante de inicio."""
+    start = item.get("start", {})
+    moment = start.get("date") or datetime.fromisoformat(start["dateTime"]).timestamp()
+    return (item.get("iCalUID") or item.get("id"), moment)
+
+
+def list_events(session: Session, start_day: date, end_day: date) -> EventsRead | None:
+    """Lectura (no escritura) de los eventos de los calendarios elegidos en el
+    rango [start_day, end_day), para el calendario de la app.
+
+    Devuelve eventos con hora y de todo el dia, ya expandidos (recurrentes
+    incluidos), sin cancelados ni repetidos entre calendarios: `{id, summary,
+    start, end, all_day, calendar_id, calendar_name, color}`, con start/end en
+    ISO 8601 (`dateTime`) o fecha (`date`) segun `all_day`. Si falla algun
+    calendario, su nombre va en `failed`. Devuelve None si Google no esta
+    conectado o si fallan todos (mismo criterio de "no bloquear" que el resto
+    de este modulo).
+    """
+    access_token = _get_valid_access_token(session)
+    if access_token is None:
+        return None
+    calendars = [(c.id, c.name, c.color) for c in _visible_calendars(session)]
+    if not calendars:
+        return EventsRead([])
+
+    params = {
+        "timeMin": datetime.combine(start_day, time.min).astimezone().isoformat(),
+        "timeMax": datetime.combine(end_day, time.min).astimezone().isoformat(),
+        "singleEvents": "true",
+        "orderBy": "startTime",
+        "maxResults": 250,
+    }
+
+    def fetch(calendar_id: str) -> list[dict] | None:
+        try:
+            response = httpx.get(
+                f"{CALENDARS_URL}/{quote(calendar_id, safe='')}/events",
+                headers={"Authorization": f"Bearer {access_token}"},
+                params=params,
+                timeout=10,
+            )
+            response.raise_for_status()
+            return response.json().get("items", [])
+        except httpx.HTTPError as exc:
+            logger.warning("Fallo leyendo eventos de un calendario: %s", exc)
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(fetch, [c[0] for c in calendars]))
+    if all(items is None for items in results):
+        return None
+
+    read = EventsRead([])
+    seen = set()
+    for (calendar_id, name, color), items in zip(calendars, results):
+        if items is None:
+            read.failed.append(name)
+            continue
+        for item in items:
+            if item.get("status") == "cancelled":
+                continue
+            key = _event_key(item)
+            if key in seen:
+                continue
+            seen.add(key)
+            start = item.get("start", {})
+            end = item.get("end", {})
+            all_day = "dateTime" not in start
+            read.events.append(
+                {
+                    "id": item.get("id"),
+                    "summary": item.get("summary", "(sin titulo)"),
+                    "start": start.get("date") if all_day else start["dateTime"],
+                    "end": end.get("date") if all_day else end.get("dateTime"),
+                    "all_day": all_day,
+                    "calendar_id": calendar_id,
+                    "calendar_name": name,
+                    "color": color,
+                }
+            )
+    return read
 
 
 def delete_event_for_task(session: Session, task: Task) -> str | None:

@@ -77,6 +77,9 @@ def check_and_run_daily_today_reset(session: Session, now: datetime | None = Non
     Cada dia, las tareas Terminado que seguian marcadas para la vista Hoy se
     quitan de ahi (in_today=False); no se archivan ni se borran, solo dejan
     de aparecer en Hoy. Las pendientes y en proceso permanecen intactas.
+
+    Ademas entran en Hoy las abiertas planificadas para este dia. Como pasa una
+    sola vez al dia, si se quitan de Hoy no vuelven a entrar.
     """
     now = now or datetime.now()
     settings = _get_or_create_settings(session)
@@ -93,6 +96,19 @@ def check_and_run_daily_today_reset(session: Session, now: datetime | None = Non
     for task in tasks_to_clear:
         task.in_today = False
         task.order_today = None
+        session.add(task)
+
+    planned_for_today = session.exec(
+        select(Task)
+        .outerjoin(Project, Task.project_id == Project.id)
+        .where(Task.planned_start >= start_of_day, Task.planned_start < start_of_day + timedelta(days=1))
+        .where(Task.in_today == False, Task.is_archived == False)  # noqa: E712
+        .where(Task.status != TaskStatus.terminado)
+        .where(or_(Task.project_id.is_(None), Project.is_archived == False))  # noqa: E712
+    ).all()
+    for task in planned_for_today:
+        task.in_today = True
+        task.postponed = False
         session.add(task)
 
     settings.last_daily_today_reset_run = now

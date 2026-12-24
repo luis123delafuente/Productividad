@@ -12,7 +12,7 @@ export function invalidateTaskViews(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: ["projects"] });
   qc.invalidateQueries({ queryKey: ["archive"] });
   qc.invalidateQueries({ queryKey: ["agenda"] });
-  qc.invalidateQueries({ queryKey: ["agenda-unplanned"] });
+  qc.invalidateQueries({ queryKey: ["placeable"] });
 }
 
 function useInvalidateTaskViews() {

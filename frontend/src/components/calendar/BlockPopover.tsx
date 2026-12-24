@@ -1,31 +1,78 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Task } from "../../api/types";
-import { useUpdatePlanning } from "../../hooks/useAgenda";
 import { useSetTaskStatus } from "../../hooks/useTasks";
-import { formatDuration } from "../../lib/dates";
+import { addMinutes, formatDuration, minutesSinceMidnight, parseDateTime, parseISODate, toLocalDateTime } from "../../lib/dates";
+import { DEFAULT_PLANNED_MINUTES } from "../../lib/planning";
+import { editedTimes, formatClock } from "./layout";
+import type { PopoverSide } from "./PlannedBlock";
+import { usePlanTask } from "./planning";
 
-const PRESETS = [30, 60, 90, 120];
+const PRESETS = [15, 30, 60, 90, 120];
 
 interface Props {
   task: Task;
-  side: "left" | "right";
+  side: PopoverSide;
   onClose: () => void;
 }
 
 export function BlockPopover({ task, side, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const updatePlanning = useUpdatePlanning();
+  const planTask = usePlanTask();
   const setStatus = useSetTaskStatus();
-  const minutes = task.planned_minutes ?? 60;
-  const [custom, setCustom] = useState(String(minutes));
+  const duration = task.planned_minutes ?? DEFAULT_PLANNED_MINUTES;
+  const start = minutesSinceMidnight(parseDateTime(task.planned_start!));
+  const startClock = formatClock(start);
+  const endClock = formatClock(start + duration);
+  const [startText, setStartText] = useState(startClock);
+  const [endText, setEndText] = useState(endClock);
+  const [error, setError] = useState<string | null>(null);
   const done = task.status === "Terminado";
 
-  useEffect(() => setCustom(String(minutes)), [minutes]);
+  useEffect(() => {
+    setStartText(startClock);
+    setEndText(endClock);
+    setError(null);
+  }, [startClock, endClock]);
+
+  // Al final del dia el panel quedaria por debajo de la ventana.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: "nearest" });
+  }, []);
+
+  /** Guarda lo escrito. False si no vale, y entonces explica por que. */
+  function save(): boolean {
+    const next = editedTimes({ start, duration }, startText, endText);
+    if ("error" in next) {
+      setError(next.error);
+      return false;
+    }
+    setError(null);
+    setStartText(formatClock(next.start));
+    setEndText(formatClock(next.start + next.duration));
+    if (next.start !== start || next.duration !== duration) {
+      const day = parseISODate(task.planned_start!.slice(0, 10));
+      planTask({
+        task,
+        planned_start: next.start === start ? undefined : toLocalDateTime(addMinutes(day, next.start)),
+        planned_minutes: next.duration === duration ? undefined : next.duration,
+      });
+    }
+    return true;
+  }
+
+  // Al pulsar fuera se guarda lo escrito. Si no vale, el panel se queda abierto
+  // una vez para que se lea el motivo.
+  const closeOutside = useRef(() => {});
+  useEffect(() => {
+    closeOutside.current = () => {
+      if (error !== null || save()) onClose();
+    };
+  });
 
   useEffect(() => {
     function onPointerDown(e: PointerEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+      if (ref.current && !ref.current.contains(e.target as Node)) closeOutside.current();
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -40,9 +87,21 @@ export function BlockPopover({ task, side, onClose }: Props) {
     };
   }, [onClose]);
 
-  function setDuration(value: number) {
-    if (!Number.isFinite(value) || value < 5 || value > 720 || value === minutes) return;
-    updatePlanning.mutate({ task, planned_minutes: value });
+  function timeInput(label: string, value: string, onChange: (text: string) => void) {
+    return (
+      <label className="cal-popover__time">
+        {label}
+        <input
+          type="time"
+          value={value}
+          onChange={(e) => {
+            setError(null);
+            onChange(e.target.value);
+          }}
+          onKeyDown={(e) => e.key === "Enter" && save()}
+        />
+      </label>
+    );
   }
 
   return (
@@ -61,32 +120,35 @@ export function BlockPopover({ task, side, onClose }: Props) {
         </Link>
       )}
 
-      <p className="cal-popover__label">Duración · {formatDuration(minutes)}</p>
+      <div
+        className="cal-popover__times"
+        onBlur={(e) => {
+          // Pasar de una hora a la otra no guarda a medias.
+          if (!e.currentTarget.contains(e.relatedTarget)) save();
+        }}
+      >
+        {timeInput("De", startText, setStartText)}
+        {timeInput("a", endText, setEndText)}
+      </div>
+      {error && (
+        <p className="cal-popover__error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <p className="cal-popover__label">Duración · {formatDuration(duration)}</p>
       <div className="cal-popover__presets">
         {PRESETS.map((value) => (
           <button
             key={value}
             type="button"
-            className={`cal-chip ${value === minutes ? "is-active" : ""}`}
-            onClick={() => setDuration(value)}
+            className={`cal-chip ${value === duration ? "is-active" : ""}`}
+            onClick={() => value !== duration && planTask({ task, planned_minutes: value })}
           >
             {formatDuration(value)}
           </button>
         ))}
       </div>
-      <label className="cal-popover__custom">
-        <input
-          type="number"
-          min={5}
-          max={720}
-          step={5}
-          value={custom}
-          onChange={(e) => setCustom(e.target.value)}
-          onBlur={() => setDuration(Number(custom))}
-          onKeyDown={(e) => e.key === "Enter" && setDuration(Number(custom))}
-        />
-        min
-      </label>
 
       <div className="cal-popover__actions">
         <button
@@ -100,7 +162,7 @@ export function BlockPopover({ task, side, onClose }: Props) {
           type="button"
           className="btn btn--ghost"
           onClick={() => {
-            updatePlanning.mutate({ task, planned_start: null });
+            planTask({ task, planned_start: null });
             onClose();
           }}
         >

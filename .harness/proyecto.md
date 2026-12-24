@@ -60,7 +60,11 @@ asistente es Claude (Desktop y Code) a través del servidor MCP de `mcp/`.
   tareas, subtareas, agenda o proyectos obliga a revisar `mcp/` y a reiniciar Desktop y Code (cargan el código al arrancar).
 - **Desktop y TCC**: lanzar `mcp/server.py` con `/usr/bin/python3` directo desde Desktop falla
   (`Operation not permitted`) porque el repo está en el Escritorio; se lanza vía `/bin/bash`.
-- **Sin tests**: todo el frontend; sin lint ni type-check en el backend ni en `mcp/`.
+- **Varios calendarios**: `GoogleCalendarPref` guarda los elegidos en Ajustes (el principal, con id `primary`; sin fila,
+  solo se ve ese). Se leen todos, pero se escribe solo en el principal.
+- **Hoy y la planificación**: planificar para hoy añade a Hoy, y la limpieza diaria (`archive_service.py`) añade lo
+  planificado para el día, una sola vez. Desplanificar no quita de Hoy.
+- **Sin tests**: el frontend, salvo la geometría del calendario (`npm test`, `components/calendar/layout.test.ts`); sin lint ni type-check en el backend ni en `mcp/`.
 - **Secretos**: `backend/.env` (credenciales Google), fuera de git. No leer ni copiar su contenido.
 
 ## Riesgo

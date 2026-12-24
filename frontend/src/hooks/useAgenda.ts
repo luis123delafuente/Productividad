@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { agendaApi } from "../api/agenda";
 import { tasksApi } from "../api/tasks";
-import type { Agenda, Task } from "../api/types";
-import { addDays, parseDateTime, parseISODate } from "../lib/dates";
+import type { Agenda, PlaceableResponse, Task } from "../api/types";
+import { addDays, parseDateTime, parseISODate, toISODate } from "../lib/dates";
 import { DEFAULT_PLANNED_MINUTES } from "../lib/planning";
 import { invalidateTaskViews } from "./useTasks";
 
@@ -15,14 +15,11 @@ export function useAgenda(start: string, days: number) {
   });
 }
 
-export function useUnplanned(projectId?: number) {
-  return useQuery({
-    queryKey: ["agenda-unplanned", projectId ?? "all"],
-    queryFn: () => agendaApi.unplanned(projectId),
-  });
+export function usePlaceable() {
+  return useQuery({ queryKey: ["placeable"], queryFn: agendaApi.placeable });
 }
 
-interface PlanningVars {
+export interface PlanningVars {
   task: Task;
   /** null = quitar del calendario; omitido = no tocar. */
   planned_start?: string | null;
@@ -44,7 +41,29 @@ function inRange(task: Task, start: string, days: number): boolean {
   return at >= from && at < addDays(from, days);
 }
 
-export function useUpdatePlanning() {
+/** Sin planificar, o planificada en un dia pasado y sin terminar (como el backend). */
+function isPlaceable(task: Task): boolean {
+  if (task.status === "Terminado") return false;
+  return !task.planned_start || task.planned_start.slice(0, 10) < toISODate(new Date());
+}
+
+/** Mueve la tarea a donde toca sin esperar al servidor, que luego fija el orden. */
+function updatePlaceable(data: PlaceableResponse, task: Task): PlaceableResponse {
+  const groups = Object.entries(data) as [keyof PlaceableResponse, Task[]][];
+  const current = groups.find(([, tasks]) => tasks.some((t) => t.id === task.id))?.[0];
+  const target = current ?? (task.in_today ? "hoy" : task.postponed ? "mas_adelante" : "pendientes");
+  return Object.fromEntries(
+    groups.map(([group, tasks]) => {
+      if (isPlaceable(task) && group === target) {
+        return [group, current ? tasks.map((t) => (t.id === task.id ? task : t)) : [task, ...tasks]];
+      }
+      return [group, tasks.filter((t) => t.id !== task.id)];
+    }),
+  ) as unknown as PlaceableResponse;
+}
+
+/** `onFailure`: el cambio no se guardo y todo ha vuelto a como estaba. */
+export function useUpdatePlanning(onFailure: (task: Task) => void) {
   const qc = useQueryClient();
 
   return useMutation({
@@ -55,10 +74,10 @@ export function useUpdatePlanning() {
       }),
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: ["agenda"] });
-      await qc.cancelQueries({ queryKey: ["agenda-unplanned"] });
+      await qc.cancelQueries({ queryKey: ["placeable"] });
       const snapshot: [QueryKey, unknown][] = [
         ...qc.getQueriesData({ queryKey: ["agenda"] }),
-        ...qc.getQueriesData({ queryKey: ["agenda-unplanned"] }),
+        ...qc.getQueriesData({ queryKey: ["placeable"] }),
       ];
       const updated = applyPlanning(vars.task, vars);
 
@@ -71,18 +90,13 @@ export function useUpdatePlanning() {
         qc.setQueryData<Agenda>(key, { ...data, blocks });
       }
 
-      for (const [key, data] of qc.getQueriesData<Task[]>({ queryKey: ["agenda-unplanned"] })) {
-        if (!data) continue;
-        const scope = key[1];
-        const rest = data.filter((t) => t.id !== updated.id);
-        const belongs = scope === "all" || scope === updated.project_id;
-        qc.setQueryData<Task[]>(key, updated.planned_start || !belongs ? rest : [updated, ...rest]);
-      }
+      qc.setQueryData<PlaceableResponse>(["placeable"], (data) => data && updatePlaceable(data, updated));
 
       return { snapshot };
     },
-    onError: (_err, _vars, context) => {
+    onError: (_err, vars, context) => {
       context?.snapshot.forEach(([key, data]) => qc.setQueryData(key, data));
+      onFailure(vars.task);
     },
     onSettled: () => invalidateTaskViews(qc),
   });

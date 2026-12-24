@@ -4,7 +4,10 @@
 
 .calendar-view__range {
   font-family: var(--font-display);
-  text-transform: capitalize;
+}
+
+.calendar-view__range::first-letter {
+  text-transform: uppercase;
 }
 
 .calendar-view__controls {
@@ -55,11 +58,39 @@
   color: var(--color-ink-soft);
 }
 
+.calendar-view__alert {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  gap: var(--space-3);
+  max-width: min(560px, 90vw);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper-raised);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card-lift);
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.calendar-view__alert button {
+  border: none;
+  background: none;
+  color: inherit;
+}
+
 .calendar-view__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   align-items: start;
+}
+
+.calendar-view__layout.has-tray {
+  grid-template-columns: minmax(0, 1fr) 290px;
 }
 
 .calendar-view__loading {
@@ -67,7 +98,7 @@
 }
 
 @media (max-width: 900px) {
-  .calendar-view__layout {
-    grid-template-columns: 1fr;
+  .calendar-view__layout.has-tray {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -4,6 +4,7 @@ import { calendarApi } from "../api/calendar";
 import { useCalendarStatus, useDisconnectCalendar } from "../hooks/useCalendarStatus";
 import { useCategories, useReopenCategory } from "../hooks/useCategories";
 import { CalendarColorsSettings } from "../components/CalendarColorsSettings";
+import { GoogleCalendarsSettings } from "../components/GoogleCalendarsSettings";
 import "./SettingsView.css";
 
 export function SettingsView() {
@@ -26,7 +27,7 @@ export function SettingsView() {
       <div className="main__header">
         <div>
           <h1 className="main__title">Ajustes</h1>
-          <p className="main__subtitle">Conexión con Google Calendar (calendario principal).</p>
+          <p className="main__subtitle">Conexión con Google Calendar, colores y bloques archivados.</p>
         </div>
       </div>
 
@@ -68,6 +69,8 @@ export function SettingsView() {
           )}
         </div>
       )}
+
+      {status?.connected && !status.needs_reauth && <GoogleCalendarsSettings />}
 
       <CalendarColorsSettings />
 
