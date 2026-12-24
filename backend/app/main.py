@@ -16,6 +16,7 @@ from app.database import engine, init_db
 from app.routers import agenda, archive, calendar_oauth, categories, color_rules, images, kanban, projects, subtasks, tasks, today
 from app.seed import run_seed
 from app.services.archive_service import check_and_run_daily_today_reset, check_and_run_weekly_archive
+from app.services.images_service import get_images_dir
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -25,7 +26,8 @@ logger = logging.getLogger(__name__)
 async def lifespan(_app: FastAPI):
     db_path = Path(settings.database_url.removeprefix("sqlite:///"))
     mirror_dir = Path(settings.backup_mirror_dir).expanduser() if settings.backup_mirror_dir else None
-    backup_database(db_path, mirror_dir=mirror_dir)
+    images_dir = get_images_dir()
+    backup_database(db_path, mirror_dir=mirror_dir, images_dir=images_dir)
     init_db()
     with Session(engine) as session:
         run_seed(session)
@@ -35,6 +37,7 @@ async def lifespan(_app: FastAPI):
     # lifespan y asi nunca hacen backups de la base real.
     _app.state.backup_db_path = db_path
     _app.state.backup_mirror_dir = mirror_dir
+    _app.state.backup_images_dir = images_dir
     yield
 
 
@@ -54,7 +57,11 @@ async def daily_backup(request: Request, call_next):
     if db_path is not None and now - _last_backup_check >= DAILY_BACKUP_CHECK_SECONDS:
         _last_backup_check = now
         try:
-            ensure_daily_backup(db_path, mirror_dir=getattr(request.app.state, "backup_mirror_dir", None))
+            ensure_daily_backup(
+                db_path,
+                mirror_dir=getattr(request.app.state, "backup_mirror_dir", None),
+                images_dir=getattr(request.app.state, "backup_images_dir", None),
+            )
         except Exception:
             logger.exception("Fallo haciendo el backup diario de %s", db_path)
     return await call_next(request)

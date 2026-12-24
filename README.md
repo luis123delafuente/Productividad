@@ -52,6 +52,17 @@ source .venv/bin/activate
 python -m pytest
 ```
 
+### Copias de seguridad
+
+Al arrancar, y cada 24 h mientras el servicio está en marcha, se copia `app.db` a
+`backend/data/backups/`. Las imágenes adjuntas a tareas van a `backend/data/backups/images/`
+y se conservan mientras alguna copia de la base las use. Si `BACKUP_MIRROR_DIR` está definido en
+`backend/.env`, todo se copia también a esa carpeta (por ejemplo, una de Google Drive).
+
+Para restaurar una copia, con el servicio parado: guarda aparte el `app.db` actual, copia el
+`app_<fecha>.db` elegido como `backend/data/app.db` y copia el contenido de `backups/images/`
+en `backend/data/images/`.
+
 ## 2. Frontend
 
 Requisitos: Node 18+.

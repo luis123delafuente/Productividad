@@ -14,6 +14,11 @@ sanas de dias anteriores.
 
 Si BACKUP_MIRROR_DIR esta configurado (backend/.env), cada backup se copia
 tambien alli: es la copia fuera del disco (carpeta de Google Drive).
+
+Las imagenes adjuntas a tareas van aparte, en backups/images/ (y en el espejo):
+una sola copia de cada una, porque nunca cambian. Se conservan mientras alguna
+copia de la base las use, aunque ya se hayan borrado de la app, para que
+restaurar una copia antigua recupere tambien sus imagenes.
 """
 
 import logging
@@ -65,7 +70,63 @@ def sync_mirror(backups_dir: Path, mirror_dir: Path | None, stem: str = "app", s
         logger.exception("Fallo copiando los backups al espejo %s", mirror_dir)
 
 
-def backup_database(db_path: Path, mirror_dir: Path | None = None) -> Path | None:
+def _referenced_images(backup: Path) -> set[str]:
+    """Imagenes que usa una copia de la base (vacio si es anterior a las imagenes)."""
+    con = sqlite3.connect(f"file:{backup}?mode=ro", uri=True)
+    try:
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE name = 'taskimage'").fetchone():
+            return set()
+        return {row[0] for row in con.execute("SELECT storage_name FROM taskimage")}
+    finally:
+        con.close()
+
+
+def _copy_missing_images(source: Path, target_dir: Path) -> None:
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for image in source.iterdir():
+        target = target_dir / image.name
+        if image.suffix == ".tmp" or not image.is_file() or target.exists():
+            continue
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        shutil.copy2(image, tmp)
+        tmp.replace(target)
+
+
+def sync_images(images_dir: Path | None, backups_dir: Path, mirror_dir: Path | None, stem: str, suffix: str) -> None:
+    """Copia las imagenes nuevas a backups/images/ y al espejo, y quita las que ya
+    no usa ninguna copia de la base. Un fallo se registra y no afecta a la copia
+    de la base; si alguna copia no se puede leer, no se borra ninguna imagen."""
+    if images_dir is None:
+        return
+    local = backups_dir / "images"
+    targets = [local]
+    try:
+        if images_dir.is_dir():
+            _copy_missing_images(images_dir, local)
+        if not local.is_dir():
+            return
+        if mirror_dir is not None:
+            _copy_missing_images(local, mirror_dir / "images")
+            targets.append(mirror_dir / "images")
+    except OSError:
+        logger.exception("Fallo copiando las imagenes a los backups")
+        return
+
+    try:
+        in_use = {p.name for p in images_dir.iterdir()} if images_dir.is_dir() else set()
+        for backup in _list_backups(backups_dir, stem, suffix):
+            in_use |= _referenced_images(backup)
+        for target_dir in targets:
+            for image in target_dir.iterdir():
+                if image.is_file() and image.name not in in_use:
+                    image.unlink()
+    except (OSError, sqlite3.Error):
+        logger.warning("No se han podado las imagenes de los backups", exc_info=True)
+
+
+def backup_database(
+    db_path: Path, mirror_dir: Path | None = None, images_dir: Path | None = None
+) -> Path | None:
     """Copia de arranque: la base aun no esta abierta, basta con copiar el fichero."""
     if not db_path.exists():
         return None
@@ -79,10 +140,13 @@ def backup_database(db_path: Path, mirror_dir: Path | None = None) -> Path | Non
 
     _prune_old_backups(backups_dir, db_path.stem, db_path.suffix)
     sync_mirror(backups_dir, mirror_dir, db_path.stem, db_path.suffix)
+    sync_images(images_dir, backups_dir, mirror_dir, db_path.stem, db_path.suffix)
     return destination
 
 
-def ensure_daily_backup(db_path: Path, now: float | None = None, mirror_dir: Path | None = None) -> Path | None:
+def ensure_daily_backup(
+    db_path: Path, now: float | None = None, mirror_dir: Path | None = None, images_dir: Path | None = None
+) -> Path | None:
     """Copia diaria con el servicio en marcha. Devuelve la ruta creada o None si no hacia falta."""
     if not db_path.exists():
         return None
@@ -120,6 +184,7 @@ def ensure_daily_backup(db_path: Path, now: float | None = None, mirror_dir: Pat
 
     _prune_old_backups(backups_dir, db_path.stem, db_path.suffix, now=now)
     sync_mirror(backups_dir, mirror_dir, db_path.stem, db_path.suffix)
+    sync_images(images_dir, backups_dir, mirror_dir, db_path.stem, db_path.suffix)
     return destination
 
 

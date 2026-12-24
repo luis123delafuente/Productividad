@@ -42,6 +42,8 @@ asistente es Claude (Desktop y Code) a través del servidor MCP de `mcp/`.
   `backend/data/backups/` al arrancar y cada 24 h con el servicio vivo (`app/backup.py`; 30 recientes + uno por día
   14 días + uno por semana 8 semanas). El diario solo se activa vía lifespan: los tests usan `TestClient` sin `with`.
   Copia espejo fuera del disco en Google Drive para escritorio (`BACKUP_MIRROR_DIR` en `backend/.env`).
+  Las imágenes de tareas (`backend/data/images/`) se copian a `backups/images/` y al espejo, y se conservan mientras
+  alguna copia de la base las use.
   Nunca escribir en ella desde tests ni scripts.
 - **Hosts y OAuth**: `TrustedHostMiddleware` solo acepta `localhost` y `127.0.0.1` (`allowed_hosts` en config; los
   tests añaden `testserver` en `conftest.py`). El callback de OAuth exige el `state` emitido por `/auth-url`.

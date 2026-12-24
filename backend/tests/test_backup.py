@@ -4,6 +4,8 @@ import os
 import sqlite3
 import time
 
+import pytest
+
 from app.backup import MAX_BACKUPS, backup_database, ensure_daily_backup
 
 DIA = 86400
@@ -178,3 +180,93 @@ def test_si_el_espejo_falla_el_backup_local_se_hace_igual(tmp_path, caplog):
 
     assert nuevo is not None and nuevo.exists()
     assert "espejo" in caplog.text.lower()
+
+
+# --- Imagenes adjuntas (fase 0 de la hoja de ruta) --------------------------
+
+
+def _anadir_imagen(db, images_dir, nombre, contenido=b"png"):
+    images_dir.mkdir(exist_ok=True)
+    (images_dir / nombre).write_bytes(contenido)
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE IF NOT EXISTS taskimage (storage_name TEXT)")
+    con.execute("INSERT INTO taskimage VALUES (?)", (nombre,))
+    con.commit()
+    con.close()
+
+
+def _borrar_imagen(db, images_dir, nombre):
+    (images_dir / nombre).unlink()
+    con = sqlite3.connect(db)
+    con.execute("DELETE FROM taskimage WHERE storage_name = ?", (nombre,))
+    con.commit()
+    con.close()
+
+
+def _copias(carpeta):
+    return sorted(p.name for p in (carpeta / "images").iterdir())
+
+
+@pytest.mark.parametrize("hacer_backup", [backup_database, ensure_daily_backup])
+def test_las_imagenes_se_recuperan_desde_la_copia_y_desde_el_espejo(tmp_path, hacer_backup):
+    db = tmp_path / "app.db"
+    imagenes = tmp_path / "images"
+    _anadir_imagen(db, imagenes, "a.png", b"contenido")
+    (imagenes / "a-medias.png.tmp").write_bytes(b"x")
+    espejo = tmp_path / "espejo"
+
+    hacer_backup(db, mirror_dir=espejo, images_dir=imagenes)
+
+    for carpeta in (tmp_path / "backups", espejo):
+        assert _copias(carpeta) == ["a.png"]
+        assert (carpeta / "images" / "a.png").read_bytes() == b"contenido"
+
+
+def test_una_imagen_borrada_se_conserva_mientras_una_copia_de_la_base_la_use(tmp_path):
+    db = tmp_path / "app.db"
+    imagenes = tmp_path / "images"
+    espejo = tmp_path / "espejo"
+    ahora = time.time()
+    _anadir_imagen(db, imagenes, "a.png")
+    _anadir_imagen(db, imagenes, "b.png")
+    os.utime(db, (ahora - 100, ahora - 100))
+    antigua = backup_database(db, mirror_dir=espejo, images_dir=imagenes)
+
+    _borrar_imagen(db, imagenes, "a.png")
+    os.utime(db, (ahora, ahora))
+    backup_database(db, mirror_dir=espejo, images_dir=imagenes)
+    assert _copias(tmp_path / "backups") == _copias(espejo) == ["a.png", "b.png"]
+
+    # Cuando la poda se lleva la ultima copia que la usaba, la imagen tambien se va.
+    antigua.unlink()
+    backup_database(db, mirror_dir=espejo, images_dir=imagenes)
+    assert _copias(tmp_path / "backups") == _copias(espejo) == ["b.png"]
+
+
+def test_si_una_copia_no_se_puede_leer_no_se_borra_ninguna_imagen(tmp_path):
+    db = tmp_path / "app.db"
+    imagenes = tmp_path / "images"
+    _anadir_imagen(db, imagenes, "a.png")
+    antigua = backup_database(db, images_dir=imagenes)
+    antigua.write_bytes(b"esto no es una base de datos sqlite" * 100)
+
+    _borrar_imagen(db, imagenes, "a.png")
+    ahora = time.time() + 10
+    os.utime(db, (ahora, ahora))
+    backup_database(db, images_dir=imagenes)
+
+    assert _copias(tmp_path / "backups") == ["a.png"]
+
+
+def test_si_fallan_las_imagenes_el_backup_de_la_base_se_hace_igual(tmp_path, caplog):
+    db = tmp_path / "app.db"
+    imagenes = tmp_path / "images"
+    _anadir_imagen(db, imagenes, "a.png")
+    backups_dir = tmp_path / "backups"
+    backups_dir.mkdir()
+    (backups_dir / "images").write_text("fichero, no carpeta")
+
+    nuevo = backup_database(db, images_dir=imagenes)
+
+    assert nuevo is not None and nuevo.exists()
+    assert "imagenes" in caplog.text.lower()
