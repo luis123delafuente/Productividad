@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { ACCEPTED_IMAGE_TYPES, extractClipboardImages, imagesApi } from "../api/images";
 import type { Task, TaskPriority } from "../api/types";
 import { formatDuration, formatTime, formatWeekday, parseDateTime, toISODate } from "../lib/dates";
+import { ImageLightbox } from "./ImageLightbox";
 import { PriorityBadge } from "./PriorityBadge";
 import { SubtaskChecklist } from "./SubtaskChecklist";
+import { useDeleteTaskImage, useUploadTaskImage } from "../hooks/useTaskImages";
 import {
   useDeleteTask,
   useSetTaskStatus,
@@ -46,11 +49,20 @@ export function TaskCard({
   const [expanded, setExpanded] = useState(false);
   const [name, setName] = useState(task.name);
   const [description, setDescription] = useState(task.description ?? "");
+  const [dueDate, setDueDate] = useState(task.due_date ?? "");
+  const [dueTime, setDueTime] = useState(toInputTime(task.due_time));
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const toggleInToday = useToggleInToday();
   const updateDueDate = useUpdateDueDate();
   const updateTask = useUpdateTask();
   const setTaskStatus = useSetTaskStatus();
   const deleteTask = useDeleteTask();
+  const uploadImage = useUploadTaskImage();
+  const deleteImage = useDeleteTaskImage();
   const isDone = task.status === "Terminado";
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -80,6 +92,14 @@ export function TaskCard({
     setDescription(task.description ?? "");
   }, [task.description]);
 
+  useEffect(() => {
+    setDueDate(task.due_date ?? "");
+  }, [task.due_date]);
+
+  useEffect(() => {
+    setDueTime(toInputTime(task.due_time));
+  }, [task.due_time]);
+
   function handleNameBlur() {
     const trimmed = name.trim();
     if (!trimmed) {
@@ -96,12 +116,84 @@ export function TaskCard({
     updateTask.mutate({ id: task.id, description: trimmed || null });
   }
 
+  function handleDueDateBlur() {
+    const nextDate = dueDate || null;
+    if (nextDate === (task.due_date ?? null)) return;
+    if (!nextDate) setDueTime("");
+    updateDueDate.mutate({ id: task.id, dueDate: nextDate });
+  }
+
+  function handleDueTimeBlur() {
+    const nextTime = dueTime || null;
+    if (nextTime === (toInputTime(task.due_time) || null)) return;
+    const nextDate = dueDate || null;
+    // Si la fecha también se acaba de cambiar y aún no ha vuelto el refetch,
+    // mandarla junto con la hora evita que el backend la descarte por llegar antes.
+    if (nextDate !== (task.due_date ?? null)) {
+      updateDueDate.mutate({ id: task.id, dueDate: nextDate, dueTime: nextTime });
+      return;
+    }
+    updateDueDate.mutate({ id: task.id, dueTime: nextTime });
+  }
+
   function handlePriorityChange(priority: TaskPriority) {
     updateTask.mutate({ id: task.id, priority });
   }
 
   function handleToggleDone() {
     setTaskStatus.mutate({ id: task.id, status: isDone ? "Pendiente" : "Terminado" });
+  }
+
+  async function uploadFiles(files: File[]) {
+    if (files.length === 0) return;
+    setImageError(null);
+    setUploadingCount((c) => c + files.length);
+    for (const file of files) {
+      try {
+        await uploadImage.mutateAsync({ taskId: task.id, file });
+      } catch (err) {
+        setImageError(err instanceof Error ? err.message : "No se pudo subir la imagen.");
+      } finally {
+        setUploadingCount((c) => Math.max(0, c - 1));
+      }
+    }
+  }
+
+  function handleDescriptionPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const files = extractClipboardImages(e.clipboardData);
+    if (files.length === 0) return;
+    e.preventDefault();
+    void uploadFiles(files);
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    void uploadFiles(files);
+  }
+
+  function handleDragOver(e: React.DragEvent<HTMLDivElement>) {
+    if (!e.dataTransfer.types.includes("Files")) return;
+    e.preventDefault();
+    setDragOver(true);
+  }
+
+  function handleDragLeave(e: React.DragEvent<HTMLDivElement>) {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setDragOver(false);
+    }
+  }
+
+  function handleDrop(e: React.DragEvent<HTMLDivElement>) {
+    if (!e.dataTransfer.types.includes("Files")) return;
+    e.preventDefault();
+    setDragOver(false);
+    const files = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/"));
+    if (files.length === 0) {
+      setImageError("Solo se pueden adjuntar imágenes (PNG, JPEG, WebP o GIF).");
+      return;
+    }
+    void uploadFiles(files);
   }
 
   return (
@@ -158,6 +250,34 @@ export function TaskCard({
               {checkedCount}/{task.subtasks.length}
             </span>
           )}
+          {task.images.length > 0 && (
+            <span
+              className="task-card__image-count"
+              title={`${task.images.length} ${task.images.length === 1 ? "imagen adjunta" : "imágenes adjuntas"}`}
+            >
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <rect
+                  x="1.5"
+                  y="2.5"
+                  width="13"
+                  height="11"
+                  rx="1.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                />
+                <circle cx="5.5" cy="6.2" r="1.1" fill="currentColor" />
+                <path
+                  d="M2.5 12l3.4-3.3 2.3 2.1 2.5-2.6 2.8 3.8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {task.images.length}
+            </span>
+          )}
           <button
             className={`task-card__today-toggle ${task.in_today ? "is-active" : ""}`}
             onClick={() => toggleInToday.mutate({ id: task.id, inToday: !task.in_today })}
@@ -190,17 +310,69 @@ export function TaskCard({
                 <option value="Baja">Baja</option>
               </select>
             </div>
-            <div className="field">
-              <label htmlFor={`description-${task.id}`}>Descripción</label>
+            <div
+              className={`field task-card__desc-field ${dragOver ? "is-drag-over" : ""}`}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              <div className="task-card__field-header">
+                <label htmlFor={`description-${task.id}`}>Descripción</label>
+                <button
+                  type="button"
+                  className="task-card__attach-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploadingCount > 0}
+                  title="Adjuntar imagen (también puedes pegar con ⌘V o arrastrar aquí)"
+                >
+                  + Imagen
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept={ACCEPTED_IMAGE_TYPES}
+                  multiple
+                  hidden
+                  onChange={handleFileChange}
+                />
+              </div>
               <textarea
                 id={`description-${task.id}`}
                 className="task-card__description"
-                placeholder="Añade una descripción (opcional)"
+                placeholder="Añade una descripción o pega una imagen (⌘V)..."
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 onBlur={handleDescriptionBlur}
+                onPaste={handleDescriptionPaste}
               />
+              {uploadingCount > 0 && <span className="task-card__image-status">Subiendo imagen...</span>}
+              {imageError && <span className="task-card__image-error">{imageError}</span>}
+              {task.images.length > 0 && (
+                <div className="task-card__images">
+                  {task.images.map((img, idx) => (
+                    <div key={img.id} className="task-card__image-thumb">
+                      <button
+                        type="button"
+                        className="task-card__image-open"
+                        onClick={() => setLightboxIndex(idx)}
+                        title={`Ver ${img.filename}`}
+                      >
+                        <img src={imagesApi.url(img.id)} alt={img.filename} loading="lazy" />
+                      </button>
+                      <button
+                        type="button"
+                        className="task-card__image-remove"
+                        onClick={() => deleteImage.mutate(img.id)}
+                        aria-label={`Eliminar imagen ${img.filename}`}
+                        title="Eliminar imagen"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="task-card__when">
               <div className="field">
@@ -208,8 +380,10 @@ export function TaskCard({
                 <input
                   id={`due-${task.id}`}
                   type="date"
-                  value={task.due_date ?? ""}
-                  onChange={(e) => updateDueDate.mutate({ id: task.id, dueDate: e.target.value || null })}
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  onBlur={handleDueDateBlur}
+                  onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                 />
               </div>
               <div className="field">
@@ -219,10 +393,12 @@ export function TaskCard({
                   type="time"
                   // Sin día no hay nada a lo que colgar la hora: el backend la
                   // descartaría igualmente al guardar.
-                  disabled={!task.due_date}
-                  title={task.due_date ? "Con hora, la entrega se añade a tu Google Calendar" : "Pon antes una fecha"}
-                  value={toInputTime(task.due_time)}
-                  onChange={(e) => updateDueDate.mutate({ id: task.id, dueTime: e.target.value || null })}
+                  disabled={!dueDate}
+                  title={dueDate ? "Con hora, la entrega se añade a tu Google Calendar" : "Pon antes una fecha"}
+                  value={dueTime}
+                  onChange={(e) => setDueTime(e.target.value)}
+                  onBlur={handleDueTimeBlur}
+                  onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                 />
               </div>
             </div>
@@ -238,6 +414,14 @@ export function TaskCard({
           </div>
         )}
       </div>
+      {lightboxIndex !== null && task.images.length > 0 && (
+        <ImageLightbox
+          images={task.images.map((img) => ({ url: imagesApi.url(img.id), filename: img.filename }))}
+          index={Math.min(lightboxIndex, task.images.length - 1)}
+          onChangeIndex={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </div>
   );
 }

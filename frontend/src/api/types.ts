@@ -33,6 +33,14 @@ export interface Subtask {
   is_checked: boolean;
 }
 
+export interface TaskImage {
+  id: number;
+  task_id: number;
+  filename: string;
+  content_type: string;
+  created_at: string;
+}
+
 export interface Task {
   id: number;
   project_id: number | null;
@@ -57,6 +65,7 @@ export interface Task {
   google_event_id: string | null;
   calendar_sync_warning: string | null;
   subtasks: Subtask[];
+  images: TaskImage[];
 }
 
 export interface TodayResponse {

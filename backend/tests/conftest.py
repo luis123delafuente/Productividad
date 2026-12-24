@@ -9,6 +9,15 @@ from sqlmodel import Session, SQLModel, create_engine  # noqa: E402
 from sqlmodel.pool import StaticPool  # noqa: E402
 
 from app.seed import run_seed  # noqa: E402
+from app.services import images_service  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def isolated_images_dir(tmp_path, monkeypatch):
+    """Ningun test debe tocar nunca backend/data/images/ real."""
+    target = tmp_path / "images"
+    monkeypatch.setattr(images_service, "get_images_dir", lambda: target)
+    return target
 
 
 @pytest.fixture

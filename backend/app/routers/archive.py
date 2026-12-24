@@ -10,7 +10,12 @@ router = APIRouter(prefix="/api", tags=["archive"])
 
 
 def _to_read(task: Task) -> TaskRead:
-    return TaskRead(**task.model_dump(), project_name=task.project.name, subtasks=list(task.subtasks))
+    return TaskRead(
+        **task.model_dump(),
+        project_name=task.project.name,
+        subtasks=list(task.subtasks),
+        images=list(task.images),
+    )
 
 
 @router.post("/archive/check")

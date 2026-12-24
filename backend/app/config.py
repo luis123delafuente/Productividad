@@ -7,6 +7,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     database_url: str = "sqlite:///./data/app.db"
+    # Carpeta donde se guardan las imagenes adjuntas a tareas. Vacio =
+    # carpeta "images" junto a la base de datos (p. ej. backend/data/images).
+    images_dir: str = ""
     # http://localhost:8000: el propio backend, que sirve el frontend ya
     # compilado (modo consolidado / LaunchAgent). Si trabajas en el frontend
     # con `npm run dev` (Vite en :5173) en paralelo, pon

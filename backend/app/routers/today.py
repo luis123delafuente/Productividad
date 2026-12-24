@@ -12,7 +12,12 @@ router = APIRouter(prefix="/api/today", tags=["today"])
 
 def _to_read(task: Task) -> TaskRead:
     project_name = task.project.name if task.project else None
-    return TaskRead(**task.model_dump(), project_name=project_name, subtasks=list(task.subtasks))
+    return TaskRead(
+        **task.model_dump(),
+        project_name=project_name,
+        subtasks=list(task.subtasks),
+        images=list(task.images),
+    )
 
 
 def _order_key(task: Task):

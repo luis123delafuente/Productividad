@@ -96,6 +96,10 @@ class Task(SQLModel, table=True):
         back_populates="task",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
+    images: list["TaskImage"] = Relationship(
+        back_populates="task",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
 
 
 class Subtask(SQLModel, table=True):
@@ -105,6 +109,24 @@ class Subtask(SQLModel, table=True):
     is_checked: bool = Field(default=False)
 
     task: Task = Relationship(back_populates="subtasks")
+
+
+class TaskImage(SQLModel, table=True):
+    """Imagen de referencia adjunta a la descripcion de una tarea.
+
+    El binario vive en disco (`images_dir / storage_name`) para no inflar
+    `app.db` ni sus copias de seguridad diarias en Google Drive; aqui solo se
+    guardan los metadatos y la relacion con la tarea.
+    """
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    task_id: int = Field(foreign_key="task.id", index=True)
+    filename: str
+    content_type: str
+    storage_name: str = Field(unique=True)
+    created_at: datetime = Field(default_factory=datetime.now)
+
+    task: Task = Relationship(back_populates="images")
 
 
 class EventColorRule(SQLModel, table=True):

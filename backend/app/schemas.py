@@ -87,6 +87,15 @@ class SubtaskRead(SQLModel):
     is_checked: bool
 
 
+# ---- TaskImage ----
+class TaskImageRead(SQLModel):
+    id: int
+    task_id: int
+    filename: str
+    content_type: str
+    created_at: datetime
+
+
 # ---- Task ----
 class TaskCreate(SQLModel):
     # None = tarea suelta creada directamente desde Hoy, sin proyecto.
@@ -169,6 +178,7 @@ class TaskRead(SQLModel):
     google_event_id: Optional[str] = None
     calendar_sync_warning: Optional[str] = None
     subtasks: list[SubtaskRead] = []
+    images: list[TaskImageRead] = []
 
 
 # ---- Reglas de color de eventos ----

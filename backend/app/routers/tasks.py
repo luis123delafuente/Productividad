@@ -29,6 +29,7 @@ def _to_read(task: Task, warning: str | None = None) -> TaskRead:
         project_name=task.project.name if task.project else None,
         calendar_sync_warning=warning,
         subtasks=list(task.subtasks),
+        images=list(task.images),
     )
 
 

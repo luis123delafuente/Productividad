@@ -13,7 +13,7 @@ from sqlmodel import Session
 from app.backup import backup_database, ensure_daily_backup
 from app.config import get_settings
 from app.database import engine, init_db
-from app.routers import agenda, archive, calendar_oauth, categories, color_rules, kanban, projects, subtasks, tasks, today
+from app.routers import agenda, archive, calendar_oauth, categories, color_rules, images, kanban, projects, subtasks, tasks, today
 from app.seed import run_seed
 from app.services.archive_service import check_and_run_daily_today_reset, check_and_run_weekly_archive
 
@@ -73,6 +73,7 @@ app.include_router(categories.router)
 app.include_router(projects.router)
 app.include_router(tasks.router)
 app.include_router(subtasks.router)
+app.include_router(images.router)
 app.include_router(today.router)
 app.include_router(kanban.router)
 app.include_router(archive.router)

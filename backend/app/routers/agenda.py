@@ -32,6 +32,7 @@ def _to_read(task: Task) -> TaskRead:
         project_name=project.name if project else None,
         category_id=project.category_id if project else None,
         subtasks=list(task.subtasks),
+        images=list(task.images),
     )
 
 
