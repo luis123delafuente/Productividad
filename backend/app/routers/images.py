@@ -5,6 +5,7 @@ from app.deps import SessionDep, TaskDep
 from app.models import TaskImage
 from app.schemas import TaskImageRead
 from app.services import images_service
+from app.services.task_view import touch
 
 router = APIRouter(tags=["images"])
 
@@ -30,6 +31,7 @@ async def upload_task_image(task: TaskDep, session: SessionDep, file: UploadFile
         storage_name=storage_name,
     )
     try:
+        touch(task)
         session.add(image)
         session.commit()
         session.refresh(image)
@@ -60,5 +62,6 @@ def get_task_image(image_id: int, session: SessionDep):
 @router.delete("/api/images/{image_id}", status_code=204)
 def delete_task_image(image_id: int, session: SessionDep):
     image = _get_image_or_404(image_id, session)
+    touch(image.task)
     session.delete(image)
     session.commit()

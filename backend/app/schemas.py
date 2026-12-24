@@ -67,7 +67,17 @@ class ProjectRead(SQLModel):
     is_archived: bool
     archived_at: Optional[datetime] = None
     created_at: datetime
+    # Abiertas (sin terminar ni archivar).
     task_count: int = 0
+    blocked_count: int = 0
+    overdue_count: int = 0
+    # Del plan del repo si lo hay; si no, de las tareas de la app, archivadas incluidas.
+    progress_done: int = 0
+    progress_total: int = 0
+    has_plan: bool = False
+    last_activity_at: Optional[datetime] = None
+    # Con tareas abiertas y sin actividad en dos semanas.
+    stalled: bool = False
 
 
 # ---- Subtask ----
@@ -114,6 +124,16 @@ class TaskUpdate(SQLModel):
     description: Optional[str] = None
     priority: Optional[TaskPriority] = None
     project_id: Optional[int] = None
+    remaining: Optional[str] = None
+
+
+class TaskWaitingUpdate(SQLModel):
+    """Omitir un campo lo deja como esta. `waiting_for` a null quita la espera
+    entera; sin `waiting_for` no se puede guardar de quien ni cuando."""
+
+    waiting_for: Optional[str] = Field(default=None, max_length=300)
+    waiting_on: Optional[str] = Field(default=None, max_length=120)
+    follow_up_date: Optional[date] = None
 
 
 class TaskStatusUpdate(SQLModel):
@@ -161,11 +181,25 @@ class KanbanReorderRequest(SQLModel):
     task_ids: list[int]
 
 
+class BlockerRead(SQLModel):
+    ref: str
+    name: str
+
+
+class SeriesRead(SQLModel):
+    """Serie a la que pertenece la tarea («Clase 1», «Clase 2»…) y su avance."""
+
+    key: str
+    number: int
+    done: int
+    total: int
+
+
 class TaskRead(SQLModel):
     id: int
     project_id: Optional[int] = None
     project_name: Optional[str] = None
-    # Bloque del proyecto; solo lo rellenan la agenda (color) y las pendientes (filtro).
+    # Bloque del proyecto.
     category_id: Optional[int] = None
     name: str
     description: Optional[str] = None
@@ -182,13 +216,57 @@ class TaskRead(SQLModel):
     postponed: bool = False
     google_event_id: Optional[str] = None
     calendar_sync_warning: Optional[str] = None
+    waiting_for: Optional[str] = None
+    waiting_on: Optional[str] = None
+    follow_up_date: Optional[date] = None
+    remaining: Optional[str] = None
+    plan_ref: Optional[str] = None
+    plan_milestone: Optional[str] = None
+    last_activity_at: Optional[datetime] = None
+    # Espera a alguien o a otra tarea del plan que sigue abierta.
+    blocked: bool = False
+    blocked_by: list[BlockerRead] = []
+    # Solo en las listas de Pendientes y Por colocar.
+    series: Optional[SeriesRead] = None
     subtasks: list[SubtaskRead] = []
     images: list[TaskImageRead] = []
 
 
+class PlanTask(SQLModel):
+    ref: str = Field(min_length=2, max_length=20)
+    name: str = Field(min_length=1, max_length=300)
+    checked: bool = False
+    milestone: Optional[str] = Field(default=None, max_length=300)
+    remaining: Optional[str] = Field(default=None, max_length=1000)
+    waiting_for: Optional[str] = Field(default=None, max_length=300)
+    waiting_on: Optional[str] = Field(default=None, max_length=120)
+    follow_up_date: Optional[date] = None
+    depends_on: list[str] = []
+
+
+class PlanSyncRequest(SQLModel):
+    tasks: list[PlanTask] = Field(min_length=1)
+    # Solo enseñar lo que cambiaria.
+    dry_run: bool = False
+
+
+class PlanSyncResponse(SQLModel):
+    created: list[str]
+    updated: list[str]
+    finished: list[str]
+    reopened: list[str]
+    # Donde la app y el plan no coinciden y se respeta lo que hay en la app.
+    notices: list[str]
+    done: int
+    total: int
+
+
 class PendingResponse(SQLModel):
     urgentes: list[TaskRead]
+    # Sin proyecto: apuntadas al vuelo, por clasificar.
+    bandeja: list[TaskRead]
     pendientes: list[TaskRead]
+    bloqueadas: list[TaskRead]
     mas_adelante: list[TaskRead]
 
 

@@ -69,7 +69,8 @@ def test_cada_pendiente_sale_en_una_sola_lista(client, session, project):
     listas = _nombres(client)
 
     assert sorted(listas["urgentes"]) == ["baja vencida", "pospuesta vencida", "vence en 3"]
-    assert sorted(listas["pendientes"]) == ["normal", "suelta", "vence en 4"]
+    assert sorted(listas["pendientes"]) == ["normal", "vence en 4"]
+    assert listas["bandeja"] == ["suelta"]
     assert listas["mas_adelante"] == ["pospuesta"]
 
 
@@ -80,11 +81,11 @@ def test_las_pendientes_llevan_proyecto_y_bloque(client, session, project):
 
 
 @pytest.mark.parametrize(("pospuestas", "lista"), [(False, "pendientes"), (True, "mas_adelante")])
-def test_orden_en_proceso_prioridad_y_mas_reciente(client, session, pospuestas, lista):
+def test_orden_en_proceso_prioridad_y_mas_reciente(client, session, project, pospuestas, lista):
     base = datetime.now() - timedelta(days=90)
 
     def nueva(name, dias, **campos):
-        _add(session, name=name, created_at=base + timedelta(days=dias), postponed=pospuestas, **campos)
+        _add(session, project_id=project.id, name=name, created_at=base + timedelta(days=dias), postponed=pospuestas, **campos)
 
     nueva("media vieja", 0)
     nueva("media nueva", 5)
@@ -115,7 +116,7 @@ def test_quitar_de_hoy_una_suelta_la_devuelve_a_pendientes(client, session, monk
 
     assert resp.status_code == 200
     assert (resp.json()["description"], resp.json()["google_event_id"]) == ("ropa", "ev1")
-    assert _nombres(client)["pendientes"] == ["maleta"]
+    assert _nombres(client)["bandeja"] == ["maleta"]
     assert llamadas == []
 
 
@@ -133,7 +134,7 @@ def test_posponer_y_quitar_la_marca(client, session, monkeypatch):
     assert _nombres(client)["mas_adelante"] == ["t"]
 
     client.patch(f"/api/tasks/{task.id}/postponed", json={"postponed": False})
-    assert _nombres(client)["pendientes"] == ["t"]
+    assert _nombres(client)["bandeja"] == ["t"]
 
 
 @pytest.mark.parametrize("ruta", ["in_today", "suggestion"])

@@ -73,7 +73,9 @@ def test_por_colocar_contenido_y_orden(client, session, project):
     assert {g: [t["name"] for t in ts] for g, ts in data.items()} == {
         "hoy": ["hoy 1", "hoy 2"],
         "urgentes": ["urgente"],
-        "pendientes": ["alta", "media", "se quedó sin hacer"],
+        "bandeja": ["se quedó sin hacer"],
+        "pendientes": ["alta", "media"],
+        "bloqueadas": [],
         "mas_adelante": ["pospuesta"],
     }
     assert data["hoy"][0]["category_id"] == project.category_id

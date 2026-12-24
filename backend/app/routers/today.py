@@ -8,18 +8,9 @@ from app.services.archive_service import check_and_run_daily_today_reset
 from app.services.organized_days_service import count_organized_days, mark_day_organized
 from app.services.pending_service import today_order
 from app.services.suggestions_service import get_suggestions
+from app.services.task_view import to_read, touch
 
 router = APIRouter(prefix="/api/today", tags=["today"])
-
-
-def _to_read(task: Task) -> TaskRead:
-    project_name = task.project.name if task.project else None
-    return TaskRead(
-        **task.model_dump(),
-        project_name=project_name,
-        subtasks=list(task.subtasks),
-        images=list(task.images),
-    )
 
 
 @router.get("", response_model=TodayResponse)
@@ -37,8 +28,8 @@ def get_today(session: SessionDep):
     ).all()
     suggestions = get_suggestions(session)
     return TodayResponse(
-        selected=[_to_read(t) for t in sorted(selected, key=today_order)],
-        suggestions=[_to_read(t) for t in suggestions],
+        selected=[to_read(t) for t in sorted(selected, key=today_order)],
+        suggestions=[to_read(t) for t in suggestions],
         organized_days=count_organized_days(session),
     )
 
@@ -49,10 +40,11 @@ def add_suggestion_to_today(task: TaskDep, session: SessionDep):
         mark_day_organized(session)
     task.in_today = True
     task.postponed = False
+    touch(task)
     session.add(task)
     session.commit()
     session.refresh(task)
-    return _to_read(task)
+    return to_read(task)
 
 
 @router.patch("/reorder", response_model=TodayResponse)

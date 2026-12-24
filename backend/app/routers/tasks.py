@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import or_
 from sqlmodel import select
 
@@ -17,26 +17,18 @@ from app.schemas import (
     TaskRead,
     TaskStatusUpdate,
     TaskUpdate,
+    TaskWaitingUpdate,
 )
 from app.services import calendar_service
 from app.services.archive_service import restore_task
 from app.services.organized_days_service import mark_day_organized
-from app.services.pending_service import get_pending
+from app.services.pending_service import get_pending, read_groups
+from app.services.task_view import clear_waiting, to_read, touch
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 
 # Duracion de un bloque planificado cuando no se indica otra.
 DEFAULT_PLANNED_MINUTES = 60
-
-
-def _to_read(task: Task, warning: str | None = None) -> TaskRead:
-    return TaskRead(
-        **task.model_dump(),
-        project_name=task.project.name if task.project else None,
-        calendar_sync_warning=warning,
-        subtasks=list(task.subtasks),
-        images=list(task.images),
-    )
 
 
 @router.post("", response_model=TaskRead, status_code=201)
@@ -52,7 +44,7 @@ def create_task(body: TaskCreate, session: SessionDep):
     if _wants_event(task):
         warning = calendar_service.create_event_for_task(session, task)
         session.refresh(task)
-    return _to_read(task, warning)
+    return to_read(task, warning)
 
 
 def _wants_event(task: Task) -> bool:
@@ -73,35 +65,35 @@ def list_tasks(session: SessionDep, project_id: int | None = None, sin_proyecto:
         query = query.where(Task.project_id.is_(None))
     query = query.where(or_(Task.project_id.is_(None), Project.is_archived == False))  # noqa: E712
     tasks = session.exec(query.order_by(Task.project_id, Task.created_at)).all()
-    return [_to_read(t) for t in tasks]
+    return [to_read(t) for t in tasks]
 
 
 @router.get("/pending", response_model=PendingResponse)
 def list_pending(session: SessionDep):
     """Todas las tareas abiertas que no estan en Hoy, agrupadas y ordenadas."""
 
-    def read(task: Task) -> TaskRead:
-        item = _to_read(task)
-        item.category_id = task.project.category_id if task.project else None
-        return item
-
-    return {group: [read(t) for t in tasks] for group, tasks in get_pending(session).items()}
+    return read_groups(session, get_pending(session))
 
 
 @router.get("/{task_id}", response_model=TaskRead)
 def get_task(task: TaskDep):
-    return _to_read(task)
+    return to_read(task)
 
 
 @router.patch("/{task_id}", response_model=TaskRead)
 def update_task(task: TaskDep, body: TaskUpdate, session: SessionDep):
     updates = body.model_dump(exclude_unset=True)
+    if updates.get("project_id", task.project_id) != task.project_id:
+        # Su codigo y sus dependencias son del plan del proyecto que deja.
+        task.plan_ref = task.plan_milestone = task.plan_depends_on = None
+        task.plan_checked = task.waiting_from_plan = None
     for key, value in updates.items():
         setattr(task, key, value)
+    touch(task)
     session.add(task)
     session.commit()
     session.refresh(task)
-    return _to_read(task)
+    return to_read(task)
 
 
 @router.patch("/{task_id}/status", response_model=TaskRead)
@@ -109,10 +101,13 @@ def update_task_status(task: TaskDep, body: TaskStatusUpdate, session: SessionDe
     """Cambia el estado (columna del Kanban). NUNCA toca el calendario:
     completar una tarea antes de su fecha limite no debe borrar su evento."""
     task.status = body.status
+    if task.status == TaskStatus.terminado:
+        clear_waiting(task)
+    touch(task)
     session.add(task)
     session.commit()
     session.refresh(task)
-    return _to_read(task)
+    return to_read(task)
 
 
 @router.patch("/{task_id}/due_date", response_model=TaskRead)
@@ -133,6 +128,7 @@ def update_task_due_date(task: TaskDep, body: TaskDueDateUpdate, session: Sessio
 
     task.due_date = new_date
     task.due_time = new_time
+    touch(task)
     session.add(task)
     session.commit()
     session.refresh(task)
@@ -148,7 +144,7 @@ def update_task_due_date(task: TaskDep, body: TaskDueDateUpdate, session: Sessio
             # todo el dia solo se borran aqui, cuando se toca la fecha de su tarea.
             warning = calendar_service.delete_event_for_task(session, task)
     session.refresh(task)
-    return _to_read(task, warning)
+    return to_read(task, warning)
 
 
 @router.patch("/{task_id}/planning", response_model=TaskRead)
@@ -177,10 +173,11 @@ def update_task_planning(task: TaskDep, body: TaskPlanningUpdate, session: Sessi
     if _is_today(task.planned_start) and not was_planned_for_today and task.status != TaskStatus.terminado:
         task.in_today = True
         task.postponed = False
+    touch(task)
     session.add(task)
     session.commit()
     session.refresh(task)
-    return _to_read(task)
+    return to_read(task)
 
 
 def _is_today(moment: datetime | None) -> bool:
@@ -196,10 +193,11 @@ def update_task_in_today(task: TaskDep, body: TaskInTodayUpdate, session: Sessio
             mark_day_organized(session)
         task.postponed = False
     task.in_today = body.in_today
+    touch(task)
     session.add(task)
     session.commit()
     session.refresh(task)
-    return _to_read(task)
+    return to_read(task)
 
 
 @router.patch("/{task_id}/postponed", response_model=TaskRead)
@@ -209,16 +207,41 @@ def update_task_postponed(task: TaskDep, body: TaskPostponedUpdate, session: Ses
     task.postponed = body.postponed
     if body.postponed:
         task.in_today = False
+    touch(task)
     session.add(task)
     session.commit()
     session.refresh(task)
-    return _to_read(task)
+    return to_read(task)
+
+
+@router.patch("/{task_id}/waiting", response_model=TaskRead)
+def update_task_waiting(task: TaskDep, body: TaskWaitingUpdate, session: SessionDep):
+    """Espera a alguien. NUNCA toca el estado, la prioridad ni Google Calendar."""
+    sent = {
+        key: (value.strip() or None) if isinstance(value, str) else value
+        for key, value in body.model_dump(exclude_unset=True).items()
+    }
+    if sent.get("waiting_for", task.waiting_for) is None:
+        if "waiting_for" not in sent:
+            raise HTTPException(status_code=422, detail="Falta qué se espera (waiting_for).")
+        clear_waiting(task)
+    elif task.status == TaskStatus.terminado:
+        raise HTTPException(status_code=409, detail="La tarea está terminada: no puede esperar a nadie.")
+    else:
+        for key, value in sent.items():
+            setattr(task, key, value)
+    touch(task)
+    session.add(task)
+    session.commit()
+    session.refresh(task)
+    return to_read(task)
 
 
 @router.post("/{task_id}/restore", response_model=TaskRead)
 def restore_task_endpoint(task: TaskDep, session: SessionDep):
+    touch(task)
     task = restore_task(session, task)
-    return _to_read(task)
+    return to_read(task)
 
 
 @router.delete("/{task_id}", response_model=TaskDeleteResponse)

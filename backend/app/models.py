@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 from enum import Enum
 from typing import Optional
 
-from sqlmodel import Field, Relationship, SQLModel
+from sqlmodel import Field, Index, Relationship, SQLModel
 
 
 class TaskStatus(str, Enum):
@@ -43,6 +43,12 @@ class Project(SQLModel, table=True):
     archived_at: Optional[datetime] = None
     created_at: datetime = Field(default_factory=datetime.now)
 
+    # Progreso del plan del repo asociado (ver plan_service). None = sin plan.
+    plan_total: Optional[int] = None
+    plan_done: Optional[int] = None
+    # Ultima vez que el plan trajo algun cambio.
+    plan_synced_at: Optional[datetime] = None
+
     category: Category = Relationship(back_populates="projects")
     tasks: list["Task"] = Relationship(
         back_populates="project",
@@ -51,6 +57,9 @@ class Project(SQLModel, table=True):
 
 
 class Task(SQLModel, table=True):
+    # Dos sincronizaciones a la vez no pueden crear dos veces la misma tarea del plan.
+    __table_args__ = (Index("ix_task_plan_ref", "project_id", "plan_ref", unique=True),)
+
     id: Optional[int] = Field(default=None, primary_key=True)
     # None = tarea suelta, sin proyecto (p.ej. "hacer la maleta", creada
     # directamente desde Hoy para un dia concreto, no vive en ningun Kanban).
@@ -94,6 +103,27 @@ class Task(SQLModel, table=True):
 
     # Id del evento espejo en Google Calendar (fuente de verdad unica).
     google_event_id: Optional[str] = None
+
+    # Espera a alguien: que, de quien y cuando reclamarlo. Sin `waiting_for` no hay
+    # espera. Independiente del estado y de la prioridad.
+    waiting_for: Optional[str] = None
+    waiting_on: Optional[str] = None
+    follow_up_date: Optional[date] = None
+    # Que falta para terminarla, en una frase.
+    remaining: Optional[str] = None
+
+    # Tarea traida del plan de un repo: codigo ("T53b"), hito y codigos de los que
+    # depende, separados por comas.
+    plan_ref: Optional[str] = None
+    plan_milestone: Optional[str] = None
+    plan_depends_on: Optional[str] = None
+    # Lo ultimo que se leyo en el plan (cerrada o no, y su linea «Espera»): solo se
+    # aplica lo que cambia alli, para no deshacer lo que se cambia en la app.
+    plan_checked: Optional[bool] = None
+    waiting_from_plan: Optional[str] = None
+
+    # Ultima vez que alguien toco la tarea. Las limpiezas automaticas no cuentan.
+    last_activity_at: Optional[datetime] = Field(default_factory=datetime.now)
 
     project: Optional[Project] = Relationship(back_populates="tasks")
     subtasks: list["Subtask"] = Relationship(

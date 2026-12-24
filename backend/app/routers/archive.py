@@ -5,17 +5,9 @@ from app.deps import ProjectDep, SessionDep
 from app.models import Task
 from app.schemas import TaskRead
 from app.services.archive_service import check_and_run_daily_today_reset, check_and_run_weekly_archive
+from app.services.task_view import to_read
 
 router = APIRouter(prefix="/api", tags=["archive"])
-
-
-def _to_read(task: Task) -> TaskRead:
-    return TaskRead(
-        **task.model_dump(),
-        project_name=task.project.name,
-        subtasks=list(task.subtasks),
-        images=list(task.images),
-    )
 
 
 @router.post("/archive/check")
@@ -32,4 +24,4 @@ def list_archived_tasks(project: ProjectDep, session: SessionDep):
         .where(Task.project_id == project.id, Task.is_archived == True)  # noqa: E712
         .order_by(Task.archived_at.desc())
     ).all()
-    return [_to_read(t) for t in tasks]
+    return [to_read(t) for t in tasks]

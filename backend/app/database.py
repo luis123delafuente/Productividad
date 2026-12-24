@@ -17,6 +17,19 @@ def _enable_sqlite_foreign_keys(dbapi_connection, _connection_record):
     cursor.close()
 
 
+_TASK_COLUMNS_2B = (
+    ("waiting_for", "VARCHAR"),
+    ("waiting_on", "VARCHAR"),
+    ("follow_up_date", "DATE"),
+    ("remaining", "VARCHAR"),
+    ("plan_ref", "VARCHAR"),
+    ("plan_milestone", "VARCHAR"),
+    ("plan_depends_on", "VARCHAR"),
+    ("plan_checked", "BOOLEAN"),
+    ("waiting_from_plan", "VARCHAR"),
+)
+
+
 def _add_missing_columns() -> None:
     """create_all no altera tablas ya existentes: parches puntuales de columnas
     nuevas para bases de datos SQLite creadas antes de anadirlas al modelo."""
@@ -36,6 +49,20 @@ def _add_missing_columns() -> None:
             connection.execute(text("ALTER TABLE task ADD COLUMN planned_minutes INTEGER"))
         if "postponed" not in existing:
             connection.execute(text("ALTER TABLE task ADD COLUMN postponed BOOLEAN NOT NULL DEFAULT 0"))
+
+        for name, sql_type in _TASK_COLUMNS_2B:
+            if name not in existing:
+                connection.execute(text(f"ALTER TABLE task ADD COLUMN {name} {sql_type}"))
+        if "last_activity_at" not in existing:
+            # Lo unico que se sabe de las tareas anteriores es cuando se crearon o archivaron.
+            connection.execute(text("ALTER TABLE task ADD COLUMN last_activity_at DATETIME"))
+            connection.execute(text("UPDATE task SET last_activity_at = COALESCE(archived_at, created_at)"))
+        connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_task_plan_ref ON task (project_id, plan_ref)"))
+
+        existing_project = {row[1] for row in connection.execute(text("PRAGMA table_info(project)"))}
+        for name, sql_type in (("plan_total", "INTEGER"), ("plan_done", "INTEGER"), ("plan_synced_at", "DATETIME")):
+            if name not in existing_project:
+                connection.execute(text(f"ALTER TABLE project ADD COLUMN {name} {sql_type}"))
 
         existing_settings = {row[1] for row in connection.execute(text("PRAGMA table_info(appsettings)"))}
         if existing_settings and "last_daily_today_reset_run" not in existing_settings:

@@ -34,7 +34,9 @@ INSERT INTO task VALUES
     (1, 1, 'Completa', 'en_proceso', 'alta', '2026-12-30', '2026-10-01 09:00:00.000000', 0, NULL, 1, 'ev1',
      'desc', 2, 3, '10:00:00.000000', '2026-12-29 09:00:00.000000', 45),
     (2, NULL, 'Suelta', 'pendiente', 'media', NULL, '2026-10-02 09:00:00.000000', 0, NULL, 0, NULL,
-     NULL, NULL, NULL, NULL, NULL, NULL);
+     NULL, NULL, NULL, NULL, NULL, NULL),
+    (3, 1, 'Archivada', 'terminado', 'media', NULL, '2026-10-02 09:00:00.000000', 1, '2026-11-02 00:10:00.000000', 0,
+     NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO subtask VALUES (1, 1, 'Paso', 1);
 """
 
@@ -59,17 +61,35 @@ def _filas(path, tabla):
     return filas
 
 
+COLUMNAS_NUEVAS = (
+    "postponed", "waiting_for", "waiting_on", "follow_up_date", "remaining", "plan_ref", "plan_milestone",
+    "plan_depends_on", "plan_checked", "waiting_from_plan", "last_activity_at",
+)
+COLUMNAS_PROYECTO = ("plan_total", "plan_done", "plan_synced_at")
+
+
+def _quitar(fila, columnas):
+    return {c: fila.pop(c) for c in columnas}
+
+
 def test_la_base_anterior_se_actualiza_sin_perder_datos(base_antigua):
     antes = {t: _filas(base_antigua, t) for t in ("category", "project", "task", "subtask")}
 
     database.init_db()
     despues = {t: _filas(base_antigua, t) for t in antes}
 
-    assert all(t.pop("postponed") == 0 for t in despues["task"])
+    nuevas = [_quitar(t, COLUMNAS_NUEVAS) for t in despues["task"]]
+    assert [n.pop("last_activity_at") for n in nuevas] == [t["archived_at"] or t["created_at"] for t in antes["task"]]
+    assert [n.pop("postponed") for n in nuevas] == [0] * len(nuevas)
+    assert all(v is None for n in nuevas for v in n.values())
+    assert all(v is None for p in despues["project"] for v in _quitar(p, COLUMNAS_PROYECTO).values())
     assert despues == antes
 
     database.init_db()  # arrancar otra vez no cambia nada
-    assert [{k: v for k, v in t.items() if k != "postponed"} for t in _filas(base_antigua, "task")] == antes["task"]
+    otra_vez = _filas(base_antigua, "task")
+    for t in otra_vez:
+        _quitar(t, COLUMNAS_NUEVAS)
+    assert otra_vez == antes["task"]
 
     con = sqlite3.connect(base_antigua)
     assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)

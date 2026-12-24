@@ -17,22 +17,12 @@ from sqlmodel import or_, select
 
 from app.deps import SessionDep
 from app.models import GoogleToken, Project, Task
-from app.schemas import AgendaEvent, AgendaGoogleStatus, AgendaResponse, PlaceableResponse, TaskRead
+from app.schemas import AgendaEvent, AgendaGoogleStatus, AgendaResponse, PlaceableResponse
 from app.services import calendar_service
-from app.services.pending_service import get_placeable
+from app.services.pending_service import get_placeable, read_groups
+from app.services.task_view import to_read
 
 router = APIRouter(prefix="/api/agenda", tags=["agenda"])
-
-
-def _to_read(task: Task) -> TaskRead:
-    project = task.project
-    return TaskRead(
-        **task.model_dump(),
-        project_name=project.name if project else None,
-        category_id=project.category_id if project else None,
-        subtasks=list(task.subtasks),
-        images=list(task.images),
-    )
 
 
 def _visible_tasks():
@@ -69,8 +59,8 @@ def get_agenda(
     ).all()
 
     return AgendaResponse(
-        blocks=[_to_read(t) for t in blocks],
-        deadlines=[_to_read(t) for t in deadlines],
+        blocks=[to_read(t) for t in blocks],
+        deadlines=[to_read(t) for t in deadlines],
         **_google_events(session, start, end),
     )
 
@@ -102,4 +92,4 @@ def _google_events(session: SessionDep, start: date, end: date) -> dict:
 @router.get("/placeable", response_model=PlaceableResponse)
 def list_placeable(session: SessionDep):
     """Lista de tareas por colocar, origen del arrastre al calendario."""
-    return {group: [_to_read(t) for t in tasks] for group, tasks in get_placeable(session).items()}
+    return read_groups(session, get_placeable(session))

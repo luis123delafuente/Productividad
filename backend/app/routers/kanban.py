@@ -7,6 +7,7 @@ from sqlmodel import select
 from app.deps import ProjectDep, SessionDep
 from app.models import Task, TaskPriority, TaskStatus
 from app.schemas import KanbanReorderRequest, TaskRead
+from app.services.task_view import to_read
 
 router = APIRouter(prefix="/api/projects", tags=["kanban"])
 
@@ -28,15 +29,6 @@ def _sort_tasks(tasks: list[Task], sort: SortMode) -> list[Task]:
     return sorted(tasks, key=lambda t: t.created_at)
 
 
-def _to_read(task: Task) -> TaskRead:
-    return TaskRead(
-        **task.model_dump(),
-        project_name=task.project.name,
-        subtasks=list(task.subtasks),
-        images=list(task.images),
-    )
-
-
 def _get_columns(project_id: int, session: SessionDep, sort: SortMode):
     tasks = session.exec(
         select(Task).where(Task.project_id == project_id, Task.is_archived == False)  # noqa: E712
@@ -47,7 +39,7 @@ def _get_columns(project_id: int, session: SessionDep, sort: SortMode):
         columns[task.status.value].append(task)
 
     return {
-        status: [_to_read(t) for t in _sort_tasks(task_list, sort)]
+        status: [to_read(t) for t in _sort_tasks(task_list, sort)]
         for status, task_list in columns.items()
     }
 
