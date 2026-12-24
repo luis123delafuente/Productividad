@@ -1,0 +1,120 @@
+# Hoja de ruta — propuesta del 2026-12-24
+
+Estado: **aprobada por Luis el 2026-12-24**. No sustituye a `plan.md`: cada fase pasa antes por su spec.
+
+## Objetivo
+
+1. Ahora: que Luis organice sus días con la app. Hoy no lo hace porque la fricción es alta.
+2. A medio plazo: una versión multiusuario para organizar departamentos y equipos, vendible a negocios.
+   Primer candidato: Mediformplus.
+
+## Diagnóstico
+
+Recuentos de `app.db` (solo lectura, 2026-12-24):
+
+| Dato | Valor |
+|---|---|
+| Tareas abiertas | 64, repartidas en 15 proyectos |
+| Abiertas sin fecha | 63 de 64 |
+| Abiertas creadas hace más de 60 días | 46 de 64 |
+| Tareas con fecha, de todas las que hay | 10 de 355 |
+| Tareas planificadas en el calendario, de todas las que hay | 10 de 355 |
+| Bloques y proyectos activos | 5 y 24 |
+
+- **La app se usa para apuntar y cerrar tareas, no para planificar.** Todas las semanas se crean y archivan tareas, pero casi
+  ninguna recibe fecha o hueco.
+- **No hay una vista general.** Hoy solo enseña lo ya elegido. La única lista que cruza proyectos es la bandeja
+  "Sin planificar", escondida en el Calendario y pensada para arrastrar.
+- **Las sugerencias de Hoy no pueden funcionar.** Exigen prioridad alta y fecha en 3 días o menos
+  (`suggestions_service.py`), y casi nada tiene fecha.
+- **El calendario solo lee el calendario principal de Google** (`calendar_service.py`, `calendars/primary`). Lo que
+  esté en otros calendarios no aparece.
+- **Base técnica sana:** pasan los 102 tests del backend y los 70 del MCP, y no hay errores de tipos ni de lint.
+  El frontend no tiene tests.
+- **Trabajo a medias:** las imágenes en tareas están sin commit. Además, el backup copia `app.db`, pero no
+  `backend/data/images/`.
+
+## Fases
+
+### Fase 0. Cerrar lo abierto (pequeña)
+Hecha en la rama `fase-0-imagenes` el 2026-12-24. Servicio reiniciado y primera copia de las imágenes hecha.
+
+- Revisar y hacer commit de las imágenes en tareas.
+- Incluir `backend/data/images/` en el backup y en la copia de Google Drive.
+
+**Terminada cuando:** el árbol de git está limpio y una imagen se recupera desde una copia.
+
+### Fase 1. Organizar el día desde una sola pantalla (mediana)
+Spec aprobada: `.harness/specs/pendientes-en-hoy.md`.
+
+- En **Hoy**, junto a lo elegido, una lista **Pendientes** con todas las tareas abiertas de todos los proyectos.
+- Buscar, filtrar por bloque, proyecto y prioridad, y pasar una tarea a Hoy con un clic o con el teclado.
+- No depende de fechas: ordena por prioridad y antigüedad, y pone arriba lo vencido o lo que vence pronto.
+- Quitar el bloque de sugerencias, que queda cubierto por la lista.
+- Repaso inicial de las 46 tareas antiguas: hacer, dejar para más adelante o borrar.
+- Guardar qué días se organiza algo, para poder medir la fase 3.
+- Instalar la web actual como app en el Dock (Safari o Chrome), con ventana e icono propios y sin desarrollo.
+
+`GET /api/tasks` ya devuelve las tareas de todos los proyectos, así que el grueso es frontend.
+
+**Terminada cuando:** se elige el día completo sin salir de Hoy ni entrar en ningún proyecto.
+
+### Fase 2. Un calendario en el que confiar (mediana)
+- Leer varios calendarios de Google y elegir en Ajustes cuáles se ven, cada uno con su color.
+- Mostrar en Hoy la franja del día con las reuniones, para colocar ahí las tareas elegidas.
+- La escritura no cambia: solo las tareas con fecha y hora crean evento, y en el calendario principal.
+
+Solo Google: Luis no usa otros calendarios (confirmado el 2026-12-24). Teams queda para la versión de equipos.
+
+Por confirmar en la spec: qué permiso extra de Google hace falta para listar calendarios (obligaría a reconectar la
+cuenta).
+
+**Terminada cuando:** no hace falta abrir otro calendario para saber qué hay ese día.
+
+### Fase 3. Dos semanas de uso real (sin desarrollo, salvo arreglos)
+**Se sigue adelante si:** se organizan al menos 8 de 10 días laborables. Si no, se busca la causa antes de añadir nada.
+
+Aquí se decide también si hace falta una app de escritorio propia. Solo compensa si en estas semanas se echan en falta
+cosas que la app del Dock no da, como un atajo global para apuntar tareas o un icono en la barra de menús.
+
+### Fase 4. Validar la versión de equipos antes de construirla (pequeña)
+- Hablar con 2 o 3 responsables de departamento de Mediformplus: cómo reparten hoy el trabajo, qué se les pierde y
+  qué han probado.
+- Enseñarles un prototipo navegable con datos ficticios.
+- Elegir **un** departamento para el piloto y acordar qué tendría que mejorar para que lo pagaran.
+
+**Se sigue adelante si:** un departamento se compromete a usarlo a diario durante el piloto.
+
+### Fase 5. Versión de equipos (grande, con spec y evaluación de riesgos propias)
+Alcance mínimo: usuarios, departamentos, responsable de cada tarea, permisos y vista del responsable.
+
+Calendarios: en Mediformplus unos equipos usan Google Calendar, otros Teams y otros los dos (dicho por Luis el
+2026-12-24). Esta versión tendría que leer ambos y mostrarlos en una vista cruzada. En la fase 4 hay que comprobar qué
+usa cada departamento, también para elegir el del piloto.
+
+Lo que hoy impide que sea multiusuario:
+- No hay inicio de sesión: la seguridad se basa en que solo se accede desde `localhost`.
+- "Hoy", su orden y la planificación son columnas de la tarea (`in_today`, `order_today`, `planned_start`). Con varias
+  personas tienen que ser de cada usuario.
+- La conexión con Google y los ajustes son una fila única (`id=1`).
+- SQLite con migraciones a mano: haría falta una base de datos de servidor y migraciones versionadas y con tests.
+- El MCP funciona en local y sin identificar a nadie.
+- Datos de empleados y de una empresa: RGPD, copias, registro de accesos y soporte.
+
+Decisión pendiente: evolucionar este código o separar un producto nuevo. Mientras tanto, la app personal sigue en local.
+Al aprobar esta fase hay que cambiar `proyecto.md`, que deja fuera el multiusuario y la nube, y rehacer `riesgos.md`.
+
+## Qué no hacer todavía
+
+- Añadir usuarios o permisos a la app personal "por si acaso", antes de la fase 4.
+- Reescribir la app para escritorio antes de la fase 3.
+- Rediseñar toda la interfaz: primero la pantalla en la que se organiza el día.
+
+## Por qué podría fallar
+
+| Riesgo | Cómo se evita |
+|---|---|
+| Pendientes se convierte en otra lista larga que no se mira | Repaso inicial de tareas antiguas, filtros y elegir con un clic |
+| Se salta a la versión de equipos sin que la personal funcione | La fase 3 tiene un umbral claro |
+| Se construye para Mediformplus lo que suponemos, no lo que necesitan | Entrevistas y prototipo antes de programar |
+| Los cambios rompen la app de uso diario | Specs pequeñas, y permiso antes de compilar o reiniciar |
