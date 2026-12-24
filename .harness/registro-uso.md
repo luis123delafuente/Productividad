@@ -2,7 +2,8 @@
 
 Diez días laborables usando la app de verdad. Empieza el primer laborable después de que la fase 2 esté en la app diaria.
 
-Inicio: _por poner_ · Fin: _por poner_
+Inicio previsto: lunes 2026-12-28 · Fin previsto: martes 2027-01-12 (sin contar el 1 ni el 6 de enero).
+Luis empieza a usarla el 2026-12-25; esos días previos no cuentan.
 
 ## Cada día, al cerrar (un minuto)
 
@@ -18,16 +19,16 @@ organizarme, terminé 4 de 6, me costó encontrar una tarea».
 
 | Día | Fecha | ¿Organicé? | Minutos | Hechas / elegidas | ¿Seguí el plan? | Qué me estorbó o eché en falta |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
-| 4 | | | | | | |
-| 5 | | | | | | |
-| 6 | | | | | | |
-| 7 | | | | | | |
-| 8 | | | | | | |
-| 9 | | | | | | |
-| 10 | | | | | | |
+| 1 | 2026-12-28 | | | | | |
+| 2 | 2026-12-29 | | | | | |
+| 3 | 2026-12-30 | | | | | |
+| 4 | 2026-12-31 | | | | | |
+| 5 | 2027-01-04 | | | | | |
+| 6 | 2027-01-05 | | | | | |
+| 7 | 2027-01-07 | | | | | |
+| 8 | 2027-01-08 | | | | | |
+| 9 | 2027-01-11 | | | | | |
+| 10 | 2027-01-12 | | | | | |
 
 ## Al terminar
 
