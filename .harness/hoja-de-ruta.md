@@ -89,7 +89,7 @@ cuenta).
 
 ### Fase 2b. Saber cómo va cada proyecto sin preguntar (mediana)
 Pedida por Luis el 2026-12-24. Va justo después de la fase 2 y **antes** de la 3, para que entre en las dos semanas de
-prueba. Necesita su spec.
+prueba. Spec en borrador: `.harness/specs/estado-proyectos.md`.
 
 **Problema:** Luis desarrolla con specs y planes, y las tareas viven en ficheros de cada repo. Tiene que preguntar todo el
 rato qué queda, cómo va y qué está bloqueado.
@@ -123,8 +123,6 @@ de «hecho cuando» y notas) no le interesa.
 - Los bloqueos y desbloqueos están escritos en notas con fecha dentro de cada tarea, no en un campo. Por eso hay que
   preguntar.
 - Hay tareas partidas (T81 con T81a, T81b y T81c), y el repo aún no está asociado a su proyecto en la app.
-
-**Por decidir en la spec:** cómo se garantiza el punto 4, porque las instrucciones del MCP por sí solas no obligan a Claude.
 
 ### Fase 3. Dos semanas de uso real (sin desarrollo, salvo arreglos)
 **Se sigue adelante si:** se organizan al menos 8 de 10 días laborables. Si no, se busca la causa antes de añadir nada.
