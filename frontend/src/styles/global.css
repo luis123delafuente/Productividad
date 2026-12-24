@@ -289,3 +289,34 @@ a {
   color: var(--color-ink);
   margin-bottom: var(--space-2);
 }
+
+/* Datos de una tarea que salen igual en las tarjetas y en las listas. */
+.task-code {
+  margin-right: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 0.85em;
+  color: var(--color-ink-soft);
+}
+
+.task-waiting,
+.task-remaining,
+.task-milestone {
+  display: block;
+  margin: 0 0 var(--space-1);
+  font-size: 12px;
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* Latón oscurecido: tal cual no llega al contraste mínimo en letra pequeña. */
+.task-waiting {
+  color: color-mix(in srgb, var(--color-brass) 60%, var(--color-ink));
+}
+
+.task-milestone {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -64,7 +64,12 @@ asistente es Claude (Desktop y Code) a través del servidor MCP de `mcp/`.
   solo se ve ese). Se leen todos, pero se escribe solo en el principal.
 - **Hoy y la planificación**: planificar para hoy añade a Hoy, y la limpieza diaria (`archive_service.py`) añade lo
   planificado para el día, una sola vez. Desplanificar no quita de Hoy.
-- **Sin tests**: el frontend, salvo la geometría del calendario (`npm test`, `components/calendar/layout.test.ts`); sin lint ni type-check en el backend ni en `mcp/`.
+- **Plan → app** (`mcp/plan.py`, `mcp/hook_plan.py`, `services/plan_service.py`): un hook `Stop` en `~/.claude/settings.json`
+  ejecuta `mcp/hook_plan.py` en todas las sesiones de Claude Code. Debe terminar siempre con 0 y sin escribir nada en la salida.
+  Nunca borra ni pisa lo que se cambia en la app; de la casilla y de «Espera» solo aplica lo que cambia en el plan.
+- **Lectura de tareas**: toda la API enseña las tareas con `services/task_view.to_read`. Al cambiar una tarea a petición de alguien,
+  llamar a `touch` (última actividad); en las limpiezas automáticas, no.
+- **Sin tests**: el frontend, salvo la geometría del calendario y las series, esperas y resúmenes (`npm test`: `layout.test.ts`, `lib/pending.test.ts`); sin lint ni type-check en el backend ni en `mcp/`.
 - **Secretos**: `backend/.env` (credenciales Google), fuera de git. No leer ni copiar su contenido.
 
 ## Riesgo

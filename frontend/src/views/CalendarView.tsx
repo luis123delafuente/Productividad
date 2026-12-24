@@ -276,7 +276,7 @@ function CalendarScreen() {
                   </span>
                 )}
                 {fromTray ? (
-                  <PendingRowBody task={activeTask} />
+                  <PendingRowBody series={null} task={activeTask} />
                 ) : (
                   <span className="cal-block__name">{activeTask.name}</span>
                 )}

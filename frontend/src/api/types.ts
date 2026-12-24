@@ -23,7 +23,17 @@ export interface Project {
   is_archived: boolean;
   archived_at: string | null;
   created_at: string;
+  /** Abiertas. */
   task_count: number;
+  blocked_count: number;
+  overdue_count: number;
+  /** Del plan del repo si lo hay; si no, de todas sus tareas, archivadas incluidas. */
+  progress_done: number;
+  progress_total: number;
+  has_plan: boolean;
+  last_activity_at: string | null;
+  /** Con tareas abiertas y sin actividad en dos semanas. */
+  stalled: boolean;
 }
 
 export interface Subtask {
@@ -41,11 +51,19 @@ export interface TaskImage {
   created_at: string;
 }
 
+/** Tareas que solo cambian en el número final («Clase 1», «Clase 2»…). */
+export interface TaskSeries {
+  key: string;
+  number: number;
+  done: number;
+  total: number;
+}
+
 export interface Task {
   id: number;
   project_id: number | null;
   project_name: string | null;
-  /** Bloque del proyecto. Solo viene relleno en la agenda y en las pendientes. */
+  /** Bloque del proyecto. */
   category_id?: number | null;
   name: string;
   description: string | null;
@@ -64,6 +82,20 @@ export interface Task {
   in_today: boolean;
   /** "Ahora no": sale plegada en "Más adelante". Independiente de la prioridad. */
   postponed: boolean;
+  /** Espera a alguien: qué, de quién y cuándo reclamarlo. Sin `waiting_for` no espera. */
+  waiting_for: string | null;
+  waiting_on: string | null;
+  follow_up_date: string | null;
+  /** Qué falta para terminarla, en una frase. */
+  remaining: string | null;
+  /** Código e hito, si viene del plan de un repo. */
+  plan_ref: string | null;
+  plan_milestone: string | null;
+  /** Espera a alguien o a otra tarea del plan que sigue abierta (`blocked_by`). */
+  blocked: boolean;
+  blocked_by: { ref: string; name: string }[];
+  /** Solo en Pendientes y Por colocar. */
+  series: TaskSeries | null;
   google_event_id: string | null;
   calendar_sync_warning: string | null;
   subtasks: Subtask[];
@@ -80,7 +112,10 @@ export interface TodayResponse {
 /** Tareas abiertas que no están en Hoy, ya ordenadas por el backend. */
 export interface PendingResponse {
   urgentes: Task[];
+  /** Sin proyecto: apuntadas al vuelo, por clasificar. */
+  bandeja: Task[];
   pendientes: Task[];
+  bloqueadas: Task[];
   mas_adelante: Task[];
 }
 

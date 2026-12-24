@@ -5,9 +5,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { ACCEPTED_IMAGE_TYPES, extractClipboardImages, imagesApi } from "../api/images";
 import type { Task, TaskPriority } from "../api/types";
 import { formatDuration, formatTime, formatWeekday, parseDateTime, toISODate } from "../lib/dates";
+import { waitingLabel } from "../lib/pending";
 import { ImageLightbox } from "./ImageLightbox";
 import { PriorityBadge } from "./PriorityBadge";
 import { SubtaskChecklist } from "./SubtaskChecklist";
+import { WaitingEditor } from "./WaitingEditor";
 import { useDeleteTaskImage, useUploadTaskImage } from "../hooks/useTaskImages";
 import {
   useDeleteTask,
@@ -52,6 +54,7 @@ export function TaskCard({
   const [dueDate, setDueDate] = useState(task.due_date ?? "");
   const [dueTime, setDueTime] = useState(toInputTime(task.due_time));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [editingWait, setEditingWait] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [uploadingCount, setUploadingCount] = useState(0);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export function TaskCard({
   };
 
   const checkedCount = task.subtasks.filter((s) => s.is_checked).length;
+  const waiting = waitingLabel(task);
   const dueLabel = formatDueDate(task.due_date, task.due_time);
   const plannedAt = task.planned_start ? parseDateTime(task.planned_start) : null;
   const plannedLabel = plannedAt
@@ -236,8 +240,16 @@ export function TaskCard({
           className={`task-card__name ${isDone ? "is-done" : ""}`}
           onClick={() => setExpanded((v) => !v)}
         >
+          {task.plan_ref && <span className="task-code">{task.plan_ref}</span>}
           {task.name}
         </button>
+        {waiting && <p className="task-waiting">{waiting}</p>}
+        {task.remaining && !isDone && <p className="task-remaining">Falta: {task.remaining}</p>}
+        {task.plan_milestone && (
+          <p className="task-milestone" title={task.plan_milestone}>
+            {task.plan_milestone}
+          </p>
+        )}
         <div className="task-card__meta">
           {dueLabel && <span className="task-card__due">{dueLabel}</span>}
           {plannedLabel && (
@@ -402,6 +414,14 @@ export function TaskCard({
                 />
               </div>
             </div>
+            {!isDone &&
+              (editingWait ? (
+                <WaitingEditor task={task} onClose={() => setEditingWait(false)} />
+              ) : (
+                <button type="button" className="btn btn--ghost" onClick={() => setEditingWait(true)}>
+                  {task.waiting_for ? "Cambiar la espera" : "Espera a alguien…"}
+                </button>
+              ))}
             <SubtaskChecklist taskId={task.id} subtasks={task.subtasks} />
             <div className="task-card__expanded-actions">
               <button

@@ -153,8 +153,8 @@ subproceso. Habla con la API de la app en `http://localhost:8000/api` (o en
 
 | Tipo | Herramientas | ¿Pide permiso? |
 |---|---|---|
-| Lectura | `listar_proyectos`, `listar_tareas`, `ver_agenda` (Hoy, bloques, entregas, vencidas y eventos de Google), `proyecto_de_repo` | No |
-| Directo | `crear_tareas` (sin hora), `crear_proyecto`, `actualizar_tareas`, `actualizar_subtareas`, `asociar_repo` | No |
+| Lectura | `listar_proyectos`, `listar_tareas`, `ver_agenda` (Hoy, bloques, entregas, vencidas y eventos de Google), `proyecto_de_repo`, `estado_proyecto` (progreso, bloqueadas y qué toca; sin proyecto, todos) | No |
+| Directo | `crear_tareas` (sin hora), `crear_proyecto`, `actualizar_tareas`, `actualizar_subtareas`, `asociar_repo`, `sincronizar_plan` (la primera vez, enseñando antes lo que crea) | No |
 | Propuesta | `proponer_cambios`: valida y devuelve una vista previa y un código, **sin aplicar nada** | No |
 | Confirmación | `confirmar_cambios(codigo)` | **Sí, siempre** |
 
@@ -190,7 +190,7 @@ se usen sin preguntar (`confirmar_cambios` **no** va aquí):
 ```json
 "permissions": {
   "allow": [
-    "mcp__productividad__listar_proyectos", "mcp__productividad__listar_tareas",
+    "mcp__productividad__estado_proyecto", "mcp__productividad__listar_proyectos", "mcp__productividad__listar_tareas",
     "mcp__productividad__ver_agenda", "mcp__productividad__proyecto_de_repo",
     "mcp__productividad__proponer_cambios", "mcp__productividad__crear_tareas",
     "mcp__productividad__crear_proyecto", "mcp__productividad__actualizar_tareas",
@@ -227,6 +227,33 @@ Desde Claude Code, la primera vez que pides tareas "de este proyecto", Claude pr
 qué proyecto de la app corresponde el repo y lo recuerda en
 `~/.claude/productividad/repo-map.json` (`{"<raíz del repo>": project_id}`). Si ese
 proyecto se archiva o se borra, vuelve a preguntar.
+
+### El plan de cada repo llega solo a la app
+
+Si un repo asociado tiene `.harness/plan.md` con tareas con código (`- [ ] T53b. Nombre`), sus tareas abiertas
+aparecen en el proyecto. La primera vez se pide a Claude («trae el plan de este repo a la app»): enseña lo que va
+a crear y, con tu sí, lo guarda. Después lo hace un hook `Stop` al terminar cada respuesta de Claude Code, si el plan ha
+cambiado. En `~/.claude/settings.json`, dentro de `hooks`:
+
+```json
+"Stop": [{ "hooks": [{
+  "type": "command", "async": true, "timeout": 20,
+  "command": "/usr/bin/python3 \"<ruta del repo>/mcp/hook_plan.py\""
+}] }]
+```
+
+Dentro de una tarea del plan, dos líneas opcionales dicen qué le falta y a quién espera:
+
+```markdown
+- [ ] T8. Conexión con la base
+  - Falta: medir el error
+  - Espera: el acceso a la base · de Sistemas · reclamar 2027-01-08
+  - Depende de: T3, T5
+```
+
+- El plan manda sobre nombre, hito, «Falta» y dependencias. Prioridad, Hoy, fechas, posponer y planificación son de la app.
+- Nunca borra ni escribe en el plan, y nunca toca Google. Si la app y el plan no coinciden, se respeta la app y se apunta.
+- Registro: `~/.claude/productividad/sincronizacion.log`. Qué versión de cada plan está ya en la app: `planes.json`, al lado.
 
 ### Tests del servidor
 

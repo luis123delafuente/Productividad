@@ -48,3 +48,8 @@
 .archived-tasks-list__name {
   flex: 1;
 }
+
+.project-view__progress {
+  max-width: 420px;
+  margin-bottom: var(--space-4);
+}

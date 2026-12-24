@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { tasksApi, type TaskCreateInput } from "../api/tasks";
+import { tasksApi, type TaskCreateInput, type WaitingInput } from "../api/tasks";
 import type { TaskPriority, TaskStatus } from "../api/types";
 
 /** Todas las vistas que muestran tareas. Cualquier cambio en una tarea
@@ -10,6 +10,7 @@ export function invalidateTaskViews(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: ["today"] });
   qc.invalidateQueries({ queryKey: ["pending"] });
   qc.invalidateQueries({ queryKey: ["projects"] });
+  qc.invalidateQueries({ queryKey: ["project"] });
   qc.invalidateQueries({ queryKey: ["archive"] });
   qc.invalidateQueries({ queryKey: ["agenda"] });
   qc.invalidateQueries({ queryKey: ["placeable"] });
@@ -62,6 +63,14 @@ export function useUpdateDueDate() {
         ...(dueDate !== undefined ? { due_date: dueDate } : {}),
         ...(dueTime !== undefined ? { due_time: dueTime } : {}),
       }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useSetWaiting() {
+  const invalidate = useInvalidateTaskViews();
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: number } & WaitingInput) => tasksApi.setWaiting(id, input),
     onSuccess: invalidate,
   });
 }

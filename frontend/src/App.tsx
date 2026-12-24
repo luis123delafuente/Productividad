@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useCategories } from "./hooks/useCategories";
 import { useCheckArchive } from "./hooks/useArchive";
 import { CategoryForm } from "./components/CategoryForm";
+import { QuickCapture } from "./components/QuickCapture";
 import { CalendarReauthBanner } from "./components/CalendarReauthBanner";
 
 function Sidebar() {
@@ -11,6 +12,7 @@ function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">Productividad</div>
+      <QuickCapture />
       <nav className="sidebar__nav">
         <NavLink to="/" end className={({ isActive }) => `sidebar__tab ${isActive ? "active" : ""}`}>
           Hoy

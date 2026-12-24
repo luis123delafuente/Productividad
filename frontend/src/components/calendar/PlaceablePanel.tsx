@@ -5,7 +5,7 @@ import { PendingRowBody } from "../PendingRowBody";
 import { TaskListPanel, type RowProps } from "../TaskListPanel";
 import { colorStyle, useCalendarColors } from "./colors";
 
-function PlaceableRow({ task, rowRef, onKeyDown }: { task: Task } & Omit<RowProps, "moveOn">) {
+function PlaceableRow({ task, rowRef, onKeyDown, series }: { task: Task } & Omit<RowProps, "moveOn">) {
   const { listeners, setNodeRef, isDragging } = useDraggable({ id: `tray:${task.id}`, data: { task } });
   const color = useCalendarColors().taskColor(task);
 
@@ -22,7 +22,7 @@ function PlaceableRow({ task, rowRef, onKeyDown }: { task: Task } & Omit<RowProp
       onKeyDown={onKeyDown}
       {...listeners}
     >
-      <PendingRowBody task={task} />
+      <PendingRowBody task={task} series={series} />
     </li>
   );
 }
@@ -41,15 +41,17 @@ export function PlaceablePanel() {
         hint="arrastra a su hueco"
         emptyText="Todo colocado."
         groups={[
-          { title: "Elegidas para Hoy", tasks: data?.hoy ?? [] },
+          { title: "Elegidas para Hoy", tasks: data?.hoy ?? [], whole: true },
           { title: "Urgentes", tasks: data?.urgentes ?? [], urgent: true },
+          { title: "Bandeja de entrada", tasks: data?.bandeja ?? [] },
           { title: "El resto", tasks: data?.pendientes ?? [], quiet: true },
+          { title: "Bloqueadas", tasks: data?.bloqueadas ?? [], folded: true },
+          { title: "Más adelante", tasks: data?.mas_adelante ?? [], folded: true },
         ]}
-        later={data?.mas_adelante ?? []}
         isLoading={isLoading}
         isError={isError && !data}
-        renderRow={(task, { rowRef, onKeyDown }) => (
-          <PlaceableRow key={task.id} task={task} rowRef={rowRef} onKeyDown={onKeyDown} />
+        renderRow={(task, { rowRef, onKeyDown, series }) => (
+          <PlaceableRow key={task.id} task={task} rowRef={rowRef} onKeyDown={onKeyDown} series={series} />
         )}
       />
     </aside>

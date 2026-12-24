@@ -117,6 +117,7 @@
 
 .pending-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2);
@@ -136,7 +137,7 @@
 }
 
 .pending-row__body {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -169,6 +170,26 @@
 .pending-row__project:hover {
   color: var(--color-petrol);
   text-decoration: underline;
+}
+
+.pending-row__series,
+.project-picker {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: none;
+  padding: 0 8px;
+  font: inherit;
+  color: inherit;
+}
+
+.pending-row__series:hover,
+.project-picker:hover {
+  color: var(--color-petrol);
+  border-color: var(--color-petrol);
+}
+
+.project-picker {
+  max-width: 140px;
 }
 
 .pending-row__doing {
@@ -239,10 +260,6 @@
 
 /* Sin ratón no hay "pasar por encima": las acciones se ven siempre. */
 @media (hover: none) {
-  .pending-row {
-    flex-wrap: wrap;
-  }
-
   .pending-row__secondary {
     position: static;
     background: none;

@@ -9,6 +9,11 @@ export function useCategoryProjects(categoryId: number | undefined) {
   });
 }
 
+/** Proyectos activos de todos los bloques. */
+export function useActiveProjects() {
+  return useQuery({ queryKey: ["projects", "active"], queryFn: projectsApi.listActive });
+}
+
 export function useArchivedProjects() {
   return useQuery({ queryKey: ["projects", "archived"], queryFn: projectsApi.listArchived });
 }

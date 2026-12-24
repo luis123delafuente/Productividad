@@ -16,6 +16,7 @@ export interface ProjectUpdateInput {
 
 export const projectsApi = {
   listByCategory: (categoryId: number) => api.get<Project[]>(`/categories/${categoryId}/projects`),
+  listActive: () => api.get<Project[]>("/projects"),
   listArchived: () => api.get<Project[]>("/projects/archived"),
   get: (id: number) => api.get<Project>(`/projects/${id}`),
   create: (input: ProjectCreateInput) => api.post<Project>("/projects", input),

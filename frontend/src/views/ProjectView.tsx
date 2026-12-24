@@ -5,6 +5,7 @@ import { useProjectArchivedTasks } from "../hooks/useArchive";
 import { useRestoreTask } from "../hooks/useTasks";
 import { KanbanBoard } from "../components/KanbanBoard";
 import { ProjectEditForm } from "../components/ProjectEditForm";
+import { ProjectProgress } from "../components/ProjectProgress";
 import { SortToggle } from "../components/SortToggle";
 import { TaskForm } from "../components/TaskForm";
 import type { SortMode } from "../api/types";
@@ -61,6 +62,9 @@ export function ProjectView() {
 
       {!project.is_archived && (
         <>
+          <div className="project-view__progress">
+            <ProjectProgress project={project} />
+          </div>
           <div className="project-view__toolbar">
             <TaskForm projectId={project.id} />
             <SortToggle value={sort} onChange={setSort} />

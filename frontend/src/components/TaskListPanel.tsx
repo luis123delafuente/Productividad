@@ -3,7 +3,7 @@ import type { Task, TaskPriority } from "../api/types";
 import { useCategories } from "../hooks/useCategories";
 import { normalize } from "../lib/colors";
 import { isTyping } from "../lib/keyboard";
-import { OLD_DAYS, ageInDays } from "../lib/pending";
+import { OLD_DAYS, ageInDays, foldSeries, type SeriesRow } from "../lib/pending";
 import "./PendingPanel.css";
 
 const ALL = "all";
@@ -16,6 +16,10 @@ export interface TaskGroup {
   urgent?: boolean;
   /** Sin titulo cuando es el primer grupo a la vista. */
   quiet?: boolean;
+  /** Plegado hasta que se abre o se busca. */
+  folded?: boolean;
+  /** Las series salen enteras, sin plegar. */
+  whole?: boolean;
 }
 
 export interface RowProps {
@@ -23,6 +27,19 @@ export interface RowProps {
   onKeyDown: (e: React.KeyboardEvent<HTMLLIElement>) => void;
   /** Pasa el foco a la fila de al lado, antes de que esta desaparezca. */
   moveOn: () => void;
+  series: SeriesProps | null;
+}
+
+export interface SeriesProps {
+  /** Las escondidas bajo esta fila; vacía si la serie está desplegada. */
+  rest: Task[];
+  onToggle: () => void;
+}
+
+function toggled(set: ReadonlySet<string>, item: string): ReadonlySet<string> {
+  const next = new Set(set);
+  if (!next.delete(item)) next.add(item);
+  return next;
 }
 
 interface Props {
@@ -31,7 +48,6 @@ interface Props {
   hint: ReactNode;
   emptyText: string;
   groups: TaskGroup[];
-  later: Task[];
   isLoading: boolean;
   isError: boolean;
   /** Al abrirse con "/", empezar escribiendo en la búsqueda. */
@@ -51,7 +67,6 @@ export function TaskListPanel({
   hint,
   emptyText,
   groups,
-  later,
   isLoading,
   isError,
   focusSearch = false,
@@ -67,11 +82,12 @@ export function TaskListPanel({
   const [project, setProject] = useState(ALL);
   const [priority, setPriority] = useState<TaskPriority | typeof ALL>(ALL);
   const [onlyOld, setOnlyOld] = useState(false);
-  const [laterOpen, setLaterOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(new Set());
+  const [openSeries, setOpenSeries] = useState<ReadonlySet<string>>(new Set());
   const searchRef = useRef<HTMLInputElement | null>(null);
   const rows = useRef(new Map<number, HTMLLIElement>());
 
-  const all = [...groups.flatMap((g) => g.tasks), ...later];
+  const all = groups.flatMap((g) => g.tasks);
 
   const projectNames = new Map<number, string>();
   for (const t of all) {
@@ -90,15 +106,23 @@ export function TaskListPanel({
     if (project !== ALL && project !== LOOSE && task.project_id !== Number(project)) return false;
     if (priority !== ALL && task.priority !== priority) return false;
     if (onlyOld && ageInDays(task) <= OLD_DAYS) return false;
-    return query === "" || normalize(`${task.name} ${task.project_name ?? ""}`).includes(query);
+    return query === "" || normalize(`${task.plan_ref ?? ""} ${task.name} ${task.project_name ?? ""}`).includes(query);
   }
 
-  const shown = groups.map((g) => ({ ...g, tasks: g.tasks.filter(matches) })).filter((g) => g.tasks.length > 0);
-  const shownLater = later.filter(matches);
-  const showLater = shownLater.length > 0 && (laterOpen || query !== "");
-  const main = shown.flatMap((g) => g.tasks);
-  const visible = [...main, ...(showLater ? shownLater : [])];
-  const total = main.length + shownLater.length;
+  const shown = groups
+    .map((g) => ({ ...g, tasks: g.tasks.filter(matches) }))
+    .filter((g) => g.tasks.length > 0)
+    .map((g) => ({
+      ...g,
+      open: !g.folded || query !== "" || openGroups.has(g.title),
+      // Buscando salen todas: se puede buscar una clase concreta.
+      rows:
+        g.whole || g.urgent || query !== ""
+          ? g.tasks.map((task): SeriesRow => ({ task, rest: [], head: false }))
+          : foldSeries(g.tasks, openSeries),
+    }));
+  const visible = shown.filter((g) => g.open).flatMap((g) => g.rows.map((r) => r.task));
+  const total = shown.reduce((sum, g) => sum + g.tasks.length, 0);
 
   // "/" lleva a la búsqueda desde cualquier punto de la pantalla, salvo si se está escribiendo.
   useEffect(() => {
@@ -147,10 +171,10 @@ export function TaskListPanel({
     }
   }
 
-  function renderRows(tasks: Task[]) {
+  function renderRows(items: SeriesRow[]) {
     return (
       <ul className="pending-panel__list">
-        {tasks.map((task) =>
+        {items.map(({ task, rest, head }) =>
           renderRow(task, {
             rowRef: (el) => {
               if (el) rows.current.set(task.id, el);
@@ -158,6 +182,7 @@ export function TaskListPanel({
             },
             onKeyDown: (e) => handleRowKeyDown(e, task),
             moveOn: () => moveOn(task),
+            series: head ? { rest, onToggle: () => setOpenSeries((prev) => toggled(prev, task.series!.key)) } : null,
           }),
         )}
       </ul>
@@ -251,24 +276,26 @@ export function TaskListPanel({
 
         {shown.map((group, index) => (
           <Fragment key={group.title}>
-            {(index > 0 || !group.quiet) && (
-              <h3 className={`pending-panel__group ${group.urgent ? "pending-panel__group--urgent" : ""}`}>
-                {group.title} · {group.tasks.length}
+            {group.folded ? (
+              <h3 className="pending-panel__group">
+                <button
+                  type="button"
+                  aria-expanded={group.open}
+                  onClick={() => setOpenGroups((prev) => toggled(prev, group.title))}
+                >
+                  {group.open ? "▾" : "▸"} {group.title} · {group.tasks.length}
+                </button>
               </h3>
+            ) : (
+              (index > 0 || !group.quiet) && (
+                <h3 className={`pending-panel__group ${group.urgent ? "pending-panel__group--urgent" : ""}`}>
+                  {group.title} · {group.tasks.length}
+                </h3>
+              )
             )}
-            {renderRows(group.tasks)}
+            {group.open && renderRows(group.rows)}
           </Fragment>
         ))}
-        {shownLater.length > 0 && (
-          <>
-            <h3 className="pending-panel__group">
-              <button type="button" aria-expanded={showLater} onClick={() => setLaterOpen((v) => !v)}>
-                {showLater ? "▾" : "▸"} Más adelante · {shownLater.length}
-              </button>
-            </h3>
-            {showLater && renderRows(shownLater)}
-          </>
-        )}
       </div>
     </section>
   );

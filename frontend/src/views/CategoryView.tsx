@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useArchiveCategory, useCategories, useDeleteCategory, useReopenCategory } from "../hooks/useCategories";
 import { useCategoryProjects } from "../hooks/useProjects";
+import { ProjectProgress } from "../components/ProjectProgress";
+import { openSummary } from "../lib/projects";
 import { ProjectForm } from "../components/ProjectForm";
 import "./CategoryView.css";
 
@@ -31,9 +33,9 @@ export function CategoryView() {
           <h1 className="main__title">{category?.name ?? "..."}</h1>
           <p className="main__subtitle">
             {projects
-              ? `${projects.length} proyecto${projects.length === 1 ? "" : "s"} activo${
-                  projects.length === 1 ? "" : "s"
-                }`
+              ? [`${projects.length} ${projects.length === 1 ? "proyecto activo" : "proyectos activos"}`, openSummary(projects)]
+                  .filter(Boolean)
+                  .join(" · ")
               : ""}
           </p>
         </div>
@@ -91,9 +93,7 @@ export function CategoryView() {
             <Link key={project.id} to={`/proyecto/${project.id}`} className="project-card">
               <strong className="project-card__name">{project.name}</strong>
               {project.client && <span className="project-card__client">{project.client}</span>}
-              <div className="project-card__count">
-                {project.task_count} tarea{project.task_count === 1 ? "" : "s"}
-              </div>
+              <ProjectProgress project={project} />
             </Link>
           ))}
         </div>
