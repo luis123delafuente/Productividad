@@ -110,8 +110,20 @@ rato qué queda, cómo va y qué está bloqueado.
 6. **Vista general de cada bloque, sin llenarla:** una línea por proyecto con progreso, abiertas, bloqueadas o vencidas y
    última actividad. Sirve para decidir a qué bloque y a qué proyecto dar prioridad.
 
-**Por decidir en la spec:** qué se lleva del plan de un repo a la app (todas sus tareas o solo los hitos), y cómo se
-garantiza el punto 4, porque las instrucciones del MCP por sí solas no obligan a Claude.
+**Decidido por Luis (2026-12-24):** a la app van las **tareas del plan**, no solo los hitos. Lo pequeño (subtareas, criterios
+de «hecho cuando» y notas) no le interesa.
+
+**Referencia real:** `MDF/GeoMarketing/.harness/plan.md`, señalado por Luis. Tiene 1.436 líneas y 95 tareas, 85 cerradas y
+10 abiertas, en hitos. Lo que enseña para la spec:
+- El tamaño bueno es la tarea «T53b», con su hito como etiqueta. Las cerradas cuentan para el progreso, pero traerlas
+  una a una sería ruido.
+- Varias abiertas están casi hechas y solo les «falta» algo concreto: ese «falta» es lo que hay que enseñar.
+- Hay dos clases de freno: esperar a alguien de fuera (un acceso, una revisión) y depender de otra tarea del plan.
+- Los bloqueos y desbloqueos están escritos en notas con fecha dentro de cada tarea, no en un campo. Por eso hay que
+  preguntar.
+- Hay tareas partidas (T81 con T81a, T81b y T81c), y el repo aún no está asociado a su proyecto en la app.
+
+**Por decidir en la spec:** cómo se garantiza el punto 4, porque las instrucciones del MCP por sí solas no obligan a Claude.
 
 ### Fase 3. Dos semanas de uso real (sin desarrollo, salvo arreglos)
 **Se sigue adelante si:** se organizan al menos 8 de 10 días laborables. Si no, se busca la causa antes de añadir nada.
