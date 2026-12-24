@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useArchiveProject, useProject, useReopenProject } from "../hooks/useProjects";
+import { useCategories } from "../hooks/useCategories";
 import { useProjectArchivedTasks } from "../hooks/useArchive";
 import { useRestoreTask } from "../hooks/useTasks";
 import { KanbanBoard } from "../components/KanbanBoard";
@@ -15,6 +16,7 @@ export function ProjectView() {
   const { id } = useParams<{ id: string }>();
   const projectId = Number(id);
   const { data: project } = useProject(projectId);
+  const { data: categories } = useCategories();
   const [sort, setSort] = useState<SortMode>("none");
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -23,8 +25,15 @@ export function ProjectView() {
 
   if (!project) return <p>Cargando...</p>;
 
+  const category = categories?.find((c) => c.id === project.category_id);
+
   return (
     <div>
+      {category && (
+        <Link to={`/categoria/${category.slug}`} className="project-view__up-link" aria-label={`Volver a ${category.name}`}>
+          <span aria-hidden="true">←</span> {category.name}
+        </Link>
+      )}
       {editing ? (
         <ProjectEditForm project={project} onClose={() => setEditing(false)} />
       ) : (
