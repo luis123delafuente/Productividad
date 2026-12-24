@@ -350,7 +350,11 @@ está ocupado, `backend/scripts/run_server.sh` no falla en silencio:
 
 ### 5.4 Acceso rápido desde el navegador (sin terminal)
 
-Dos formas, se pueden usar las dos a la vez:
+Tres formas, se pueden usar a la vez:
+
+**App en su propia ventana**: en Chrome, con `http://localhost:8000` abierto, menú de tres puntos → «Guardar y compartir» →
+«Instalar página como aplicación». El nombre y el icono salen de `frontend/public/manifest.json`. Si cambia el icono, hay
+que desinstalarla y volver a instalarla.
 
 **Marcador del navegador**: con el servicio arrancado, abre
 `http://localhost:8000` y guárdalo como marcador (⌘D en Chrome/Safari/Firefox).
