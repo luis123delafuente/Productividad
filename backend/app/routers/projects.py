@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from sqlmodel import func, select
 
 from app.deps import ProjectDep, SessionDep
-from app.models import Project, Task
+from app.models import Project, Task, TaskStatus
 from app.schemas import ProjectCreate, ProjectRead, ProjectUpdate
 
 router = APIRouter(prefix="/api", tags=["projects"])
@@ -12,7 +12,11 @@ router = APIRouter(prefix="/api", tags=["projects"])
 
 def _to_read(session: SessionDep, project: Project) -> ProjectRead:
     task_count = session.exec(
-        select(func.count(Task.id)).where(Task.project_id == project.id, Task.is_archived == False)  # noqa: E712
+        select(func.count(Task.id)).where(
+            Task.project_id == project.id,
+            Task.is_archived == False,  # noqa: E712
+            Task.status != TaskStatus.terminado,
+        )
     ).one()
     return ProjectRead(**project.model_dump(), task_count=task_count)
 

@@ -383,3 +383,24 @@ def test_repeating_the_same_date_and_time_does_not_touch_the_calendar(client, pr
     client.patch(f"/api/tasks/{task['id']}/due_date", json={"due_date": "2026-08-01", "due_time": "10:30"})
 
     assert calls == []
+
+
+def test_project_task_count_excludes_completed_tasks(client, project):
+    client.post("/api/tasks", json={"project_id": project.id, "name": "pendiente"})
+    in_progress = client.post("/api/tasks", json={"project_id": project.id, "name": "en proceso"}).json()
+    done = client.post("/api/tasks", json={"project_id": project.id, "name": "hecha"}).json()
+
+    client.patch(f"/api/tasks/{in_progress['id']}/status", json={"status": TaskStatus.en_proceso.value})
+    client.patch(f"/api/tasks/{done['id']}/status", json={"status": TaskStatus.terminado.value})
+
+    projects = client.get(f"/api/categories/{project.category_id}/projects").json()
+    listed = next(p for p in projects if p["id"] == project.id)
+    assert listed["task_count"] == 2
+
+    fetched = client.get(f"/api/projects/{project.id}").json()
+    assert fetched["task_count"] == 2
+
+    # Si se vuelve a marcar como pendiente, vuelve a contar.
+    client.patch(f"/api/tasks/{done['id']}/status", json={"status": TaskStatus.pendiente.value})
+    refetched = client.get(f"/api/projects/{project.id}").json()
+    assert refetched["task_count"] == 3
