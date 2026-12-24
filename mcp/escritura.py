@@ -35,6 +35,13 @@ def task_view(task):
         "postponed": task.get("postponed", False),
         "planned_start": planned_start[:16] if planned_start else None,
         "planned_minutes": task.get("planned_minutes"),
+        "remaining": task.get("remaining"),
+        "waiting_for": task.get("waiting_for"),
+        "waiting_on": task.get("waiting_on"),
+        "follow_up_date": task.get("follow_up_date"),
+        "blocked_by": [b["ref"] for b in task.get("blocked_by") or []],
+        "plan_ref": task.get("plan_ref"),
+        "plan_milestone": task.get("plan_milestone"),
         "subtasks": [
             {"id": sub["id"], "name": sub["name"], "done": sub["is_checked"]}
             for sub in task.get("subtasks") or []
@@ -47,7 +54,7 @@ def pasos_de_cambio(cambio):
     Cada endpoint recibe solo los campos enviados (omitido != null)."""
     tid = cambio["task_id"]
     pasos = []
-    generales = {k: cambio[k] for k in ("name", "description", "priority", "project_id") if k in cambio}
+    generales = {k: cambio[k] for k in ("name", "description", "priority", "project_id", "remaining") if k in cambio}
     if generales:
         pasos.append(("PATCH", f"/tasks/{tid}", generales))
     if "status" in cambio:
@@ -58,6 +65,9 @@ def pasos_de_cambio(cambio):
     plan = {k: cambio[k] for k in ("planned_start", "planned_minutes") if k in cambio}
     if plan:
         pasos.append(("PATCH", f"/tasks/{tid}/planning", plan))
+    espera = {k: cambio[k] for k in ("waiting_for", "waiting_on", "follow_up_date") if k in cambio}
+    if espera:
+        pasos.append(("PATCH", f"/tasks/{tid}/waiting", espera))
     if "postponed" in cambio:
         pasos.append(("PATCH", f"/tasks/{tid}/postponed", {"postponed": cambio["postponed"]}))
     if "in_today" in cambio:

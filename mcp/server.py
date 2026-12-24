@@ -27,7 +27,9 @@ from pd_api import (  # noqa: E402
     request,
 )
 from escritura import ResultadoParcial, aplicar_cambios_tareas, informe_o_error, task_view  # noqa: E402
+from estado import estado_proyecto  # noqa: E402
 from pd_tasks import create_tasks, validate  # noqa: E402
+from plan import sincronizar_plan  # noqa: E402
 from proponer import AlmacenPropuestas, confirmar, proponer  # noqa: E402
 from repos import asociar_repo, proyecto_de_repo  # noqa: E402
 from riesgo import motivos_cambio, motivos_creacion  # noqa: E402
@@ -45,13 +47,16 @@ Directo: hazlo en cuanto el usuario lo pida, sin pedir permiso, y después di qu
 - actualizar_tareas: nombre, descripción, prioridad, estado, mover a un proyecto activo,
   añadir a Hoy o quitar, posponer ("ahora no": sale de Hoy y pasa a "Más adelante") o quitar
   esa marca, planificar o desplanificar en el calendario de la app, y fechas que no afectan
-  a Google Calendar.
+  a Google Calendar. También qué falta (remaining) y a quién se espera (waiting_for, waiting_on,
+  follow_up_date).
 - actualizar_subtareas: crear y marcar o desmarcar subtareas.
 
 Con confirmación: SIEMPRE por proponer_cambios -> enseñar la vista previa -> "sí" explícito
 del usuario -> confirmar_cambios.
 - Crear tareas con fecha Y hora (crean un evento en Google Calendar).
 - Cambiar fecha u hora cuando afecta a Google (la tarea tenía hora o evento, o va a tenerla).
+- La primera sincronización del plan de un repo: sincronizar_plan enseña qué va a crear; con el
+  sí del usuario, repítela con aplicar=true.
 - Borrar tareas o subtareas. Archivar o reabrir proyectos.
 Enseña al usuario la vista previa tal cual y espera su sí antes de llamar a confirmar_cambios;
 nunca confirmes en el mismo turno en el que propones. Si una herramienta directa rechaza un
@@ -75,13 +80,25 @@ cambio porque necesita confirmación, no insistas ni lo trocees para colarlo: us
   son dos tareas o es una subtarea.
 - El nombre nombra la pieza real, no el área ("Endpoint POST /auth/login", no "Trabajar en
   autenticación"). La descripción dice el qué y el criterio de terminado, en una o dos frases.
-- Subtareas: los pasos concretos, entre 2 y 6. El orden de la lista es el orden de ejecución.
+- Subtareas: solo si el usuario las pide. Los pasos que ayuden van en la descripción.
 - priority "Alta" solo para lo que bloquea a otras cosas o tiene fecha real.
 - Fechas: si el usuario las da, úsalas. Si no las da, estima due_date escalonadas desde hoy
   según el esfuerzo de cada tarea y la carga que ya tiene (consulta ver_agenda), sin due_time:
   así no se crea ningún evento en Google. Pon due_time solo si el usuario da una hora concreta
   (y entonces el lote va por proponer_cambios).
 - in_today por defecto false.
+
+## Cómo va cada proyecto
+
+- Para "¿cómo va X?" usa estado_proyecto; sin project_id, da una línea de cada proyecto activo.
+- Una tarea puede esperar a alguien: waiting_for (qué), waiting_on (de quién) y follow_up_date (cuándo
+  reclamarlo). Eso no cambia su estado ni su prioridad. waiting_for a null la desbloquea.
+- Si el repo tiene .harness/plan.md, el plan manda: sus tareas llegan solas a la app después de cada
+  respuesta. No las crees con crear_tareas ni las cierres en la app: marca la casilla en el plan.
+- Cuando cambie qué le falta a una tarea del plan o a quién espera, escríbelo EN EL PLAN, dentro de la
+  tarea, y no solo en prosa. Quita la línea cuando ya no sea verdad:
+  `  - Falta: <una frase>`
+  `  - Espera: <qué> · de <quién> · reclamar AAAA-MM-DD` (quién y fecha son opcionales)
 
 ## Organizar el día
 
@@ -134,7 +151,7 @@ TASK_SCHEMA = {
         "subtasks": {
             "type": ["array", "null"],
             "items": {"type": "string"},
-            "description": "Checklist de pasos concretos, entre 2 y 6.",
+            "description": "Checklist. Solo si el usuario pide subtareas.",
         },
     },
     "required": ["name"],
@@ -156,7 +173,8 @@ TOOLS = [
         "title": "Listar tareas",
         "description": (
             "Tareas activas con todos sus datos: proyecto, descripción, estado, prioridad, "
-            "entrega (due_date/due_time), si está en Hoy, si está pospuesta (postponed), planificación (planned_start/"
+            "entrega (due_date/due_time), qué falta (remaining), a quién espera (waiting_for/waiting_on/"
+            "follow_up_date) o a qué tareas del plan (blocked_by), si está en Hoy, si está pospuesta (postponed), planificación (planned_start/"
             "planned_minutes) y subtareas con su id. Con project_id, solo ese proyecto; sin "
             "él, todas las de proyectos activos más las sueltas (sin proyecto). Úsalo para "
             "encontrar ids, seguir la convención de nombres y no duplicar trabajo."
@@ -222,7 +240,7 @@ TOOLS = [
         "description": (
             "Aplica directamente cambios reversibles a una o varias tareas: nombre, descripción, "
             "prioridad, estado, mover a otro proyecto activo, añadir a Hoy o quitar, posponer o "
-            "quitar la marca, planificar o desplanificar en el calendario de la app, y cambiar la "
+            "quitar la marca, qué falta, a quién espera, planificar o desplanificar en el calendario de la app, y cambiar la "
             "fecha de entrega cuando no afecta a Google Calendar. Un campo omitido no se toca; "
             "null lo borra. Si algún cambio del lote afecta a Google, "
             "no se aplica nada y hay que usar proponer_cambios."
@@ -254,6 +272,16 @@ TOOLS = [
                                 "description": "YYYY-MM-DDTHH:MM en hora local, o null para desplanificar.",
                             },
                             "planned_minutes": {"type": ["integer", "null"], "description": "Entre 5 y 720. Por defecto 60."},
+                            "remaining": {"type": ["string", "null"], "description": "Qué falta, en una frase."},
+                            "waiting_for": {
+                                "type": ["string", "null"],
+                                "description": "Qué se espera de otra persona. null quita la espera entera.",
+                            },
+                            "waiting_on": {"type": ["string", "null"], "description": "De quién se espera."},
+                            "follow_up_date": {
+                                "type": ["string", "null"],
+                                "description": "YYYY-MM-DD: qué día reclamarlo. Ese día sube a Urgentes.",
+                            },
                         },
                         "required": ["task_id"],
                     },
@@ -390,6 +418,39 @@ TOOLS = [
         },
     },
     {
+        "name": "estado_proyecto",
+        "title": "Cómo va un proyecto",
+        "description": (
+            "Progreso, tareas en curso, bloqueadas (qué se espera y de quién), qué toca después y última "
+            "actividad de un proyecto. Sin project_id, una línea por cada proyecto activo. Úsalo para "
+            "\"¿cómo va X?\", \"¿qué está bloqueado?\" o \"¿qué proyectos están parados?\"."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_id": {"type": ["integer", "null"], "description": "Omitido o null: todos los activos."}
+            },
+        },
+    },
+    {
+        "name": "sincronizar_plan",
+        "title": "Traer el plan de un repo",
+        "description": (
+            "Lleva las tareas de .harness/plan.md al proyecto asociado al repo. Sin aplicar, devuelve una "
+            "vista previa y no guarda nada: enséñala la primera vez y espera el sí del usuario antes de "
+            "llamar con aplicar=true. Después el plan llega solo tras cada respuesta de Claude Code. Nunca "
+            "borra tareas ni toca prioridad, fechas, Hoy ni Google."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "ruta": {"type": "string", "description": "Ruta absoluta del repo (o de una subcarpeta)."},
+                "aplicar": {"type": "boolean", "description": "true guarda los cambios. Por defecto false."},
+            },
+            "required": ["ruta"],
+        },
+    },
+    {
         "name": "crear_proyecto",
         "title": "Crear proyecto",
         "description": (
@@ -419,6 +480,8 @@ ANOTACIONES = {
     "listar_tareas": LECTURA,
     "ver_agenda": LECTURA,
     "proyecto_de_repo": LECTURA,
+    "estado_proyecto": LECTURA,
+    "sincronizar_plan": DIRECTA,
     "proponer_cambios": LECTURA,  # no aplica nada: solo valida y devuelve una vista previa
     "crear_tareas": DIRECTA,
     "crear_proyecto": DIRECTA,
@@ -650,6 +713,17 @@ def tool_asociar_repo(arguments):
     return asociar_repo(arguments.get("ruta"), arguments.get("project_id"), request)
 
 
+def tool_estado_proyecto(arguments):
+    return estado_proyecto(arguments.get("project_id"), request)
+
+
+def tool_sincronizar_plan(arguments):
+    aplicar = arguments.get("aplicar", False)
+    if not isinstance(aplicar, bool):
+        raise ApiError("'aplicar' debe ser true o false.")
+    return sincronizar_plan(arguments.get("ruta"), aplicar, request)
+
+
 def tool_proponer_cambios(arguments):
     return proponer(arguments.get("operaciones"), request, ALMACEN)
 
@@ -681,6 +755,8 @@ HANDLERS = {
     "confirmar_cambios": tool_confirmar_cambios,
     "proyecto_de_repo": tool_proyecto_de_repo,
     "asociar_repo": tool_asociar_repo,
+    "estado_proyecto": tool_estado_proyecto,
+    "sincronizar_plan": tool_sincronizar_plan,
     "crear_tareas": tool_crear_tareas,
     "crear_proyecto": tool_crear_proyecto,
 }

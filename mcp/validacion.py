@@ -22,6 +22,7 @@ PLANNED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
 CAMPOS_TAREA = (
     "name", "description", "priority", "status", "project_id",
     "due_date", "due_time", "in_today", "postponed", "planned_start", "planned_minutes",
+    "remaining", "waiting_for", "waiting_on", "follow_up_date",
 )
 
 
@@ -117,6 +118,14 @@ def _errores_campos(cambio):
         errores.append("'postponed' debe ser true o false.")
     if cambio.get("in_today") is True and cambio.get("postponed") is True:
         errores.append("una tarea no puede estar a la vez en Hoy ('in_today') y pospuesta ('postponed').")
+    for campo, maximo in (("remaining", 1000), ("waiting_for", 300), ("waiting_on", 120)):
+        valor = cambio.get(campo)
+        if valor is not None and (not isinstance(valor, str) or not valor.strip() or len(valor) > maximo):
+            errores.append(f"'{campo}' debe ser un texto de hasta {maximo} caracteres, o null para quitarlo.")
+    if cambio.get("follow_up_date") is not None:
+        e = error_fecha(cambio["follow_up_date"])
+        if e:
+            errores.append(f"'follow_up_date' {e}.")
     if cambio.get("planned_start") is not None:
         e = error_planned(cambio["planned_start"])
         if e:
@@ -164,6 +173,12 @@ def comprobar_contra_api(cambios, request):
         fecha_final = cambio["due_date"] if "due_date" in cambio else tarea.get("due_date")
         if "due_time" in cambio and hora_final is not None and fecha_final is None:
             errores.append(f"{donde}: la tarea #{task_id} no tiene fecha; 'due_time' necesita 'due_date'.")
+
+        espera = cambio["waiting_for"] if "waiting_for" in cambio else tarea.get("waiting_for")
+        if espera is None and any(cambio.get(c) is not None for c in ("waiting_on", "follow_up_date")):
+            errores.append(f"{donde}: 'waiting_on' y 'follow_up_date' necesitan 'waiting_for' (qué se espera).")
+        if cambio.get("waiting_for") is not None and cambio.get("status", tarea.get("status")) == "Terminado":
+            errores.append(f"{donde}: una tarea terminada no puede esperar a nadie.")
     return errores, actuales
 
 

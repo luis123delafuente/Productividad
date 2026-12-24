@@ -27,6 +27,7 @@ TIPOS = (
 CAMPOS_FOTO_TAREA = (
     "name", "description", "status", "priority", "project_id", "due_date", "due_time",
     "in_today", "postponed", "planned_start", "planned_minutes", "is_archived", "google_event_id",
+    "remaining", "waiting_for", "waiting_on", "follow_up_date",
 )
 
 
@@ -197,7 +198,7 @@ def tomar_foto(operaciones, request):
 def _desc_cambio(actual, cambio):
     partes = []
     for campo in ("name", "description", "priority", "status", "project_id", "in_today", "postponed",
-                  "planned_start", "planned_minutes"):
+                  "planned_start", "planned_minutes", "remaining", "waiting_for", "waiting_on", "follow_up_date"):
         if campo in cambio:
             partes.append(f"{campo}: {actual.get(campo)!r} → {cambio[campo]!r}")
     if "due_date" in cambio or "due_time" in cambio:

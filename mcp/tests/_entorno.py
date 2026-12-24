@@ -41,8 +41,8 @@ def _puerto_libre():
 class ClienteMCP:
     """Habla JSON-RPC por stdio con mcp/server.py lanzado con el intérprete actual."""
 
-    def __init__(self, api_url):
-        env = dict(os.environ, PRODUCTIVIDAD_API_URL=api_url)
+    def __init__(self, api_url, home=None):
+        env = dict(os.environ, PRODUCTIVIDAD_API_URL=api_url, **({"HOME": home} if home else {}))
         self.proceso = subprocess.Popen(
             [sys.executable, str(SERVIDOR_MCP)],
             stdin=subprocess.PIPE,
@@ -130,7 +130,10 @@ class EntornoIntegracion(unittest.TestCase):
         shutil.rmtree(cls._tmp, ignore_errors=True)
 
     def setUp(self):
-        self.mcp = ClienteMCP(self.api_url)
+        # Carpeta personal temporal: el mapa de repos y el registro reales no se tocan.
+        self.home = Path(self._tmp) / f"home-{self.id()}"
+        self.home.mkdir()
+        self.mcp = ClienteMCP(self.api_url, str(self.home))
         respuesta = self.mcp.enviar("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}})
         self.assertIn("result", respuesta)
         self.mcp.notificar("notifications/initialized")

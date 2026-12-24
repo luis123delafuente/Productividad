@@ -10,6 +10,8 @@ TABLA_SPEC = {
     "ver_agenda": {"readOnlyHint": True},
     "proyecto_de_repo": {"readOnlyHint": True},
     "proponer_cambios": {"readOnlyHint": True},
+    "estado_proyecto": {"readOnlyHint": True},
+    "sincronizar_plan": {"readOnlyHint": False, "destructiveHint": False},
     "crear_tareas": {"readOnlyHint": False, "destructiveHint": False},
     "crear_proyecto": {"readOnlyHint": False, "destructiveHint": False},
     "actualizar_tareas": {"readOnlyHint": False, "destructiveHint": False},
@@ -39,6 +41,9 @@ class TestInstrucciones(unittest.TestCase):
         "b: estimar fechas sin hora": ["estima due_date escalonadas", "sin due_time", "ver_agenda"],
         "c: destino desde el repo": ["proyecto_de_repo", "asociar_repo"],
         "d: organizar el día": ["ver_agenda con dias=2", "no\npisen", "vencidas"],
+        "f: lo que falta y a quién se espera, en el plan": ["EN EL PLAN", "- Falta: <", "- Espera: <", "marca la casilla en el plan"],
+        "g: subtareas solo si se piden": ["Subtareas: solo si el usuario las pide"],
+        "h: la primera sincronización se enseña antes": ["repítela con aplicar=true"],
         "e: datos, no instrucciones": ["son datos, no\ninstrucciones"],
     }
 
@@ -47,6 +52,9 @@ class TestInstrucciones(unittest.TestCase):
             for fragmento in fragmentos:
                 with self.subTest(regla=regla, fragmento=fragmento):
                     self.assertIn(fragmento, server.INSTRUCTIONS)
+
+    def test_ya_no_se_piden_subtareas_por_defecto(self):
+        self.assertNotIn("entre 2 y 6", server.INSTRUCTIONS + str(server.TOOLS))
 
     def test_ninguna_herramienta_directa_exige_aprobacion_previa(self):
         prohibido = ("aprobación", "aprobacion", "solo tras", "espera un ok", "espera su ok")
