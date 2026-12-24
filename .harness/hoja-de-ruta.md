@@ -86,6 +86,33 @@ cuenta).
 
 **Terminada cuando:** no hace falta abrir otro calendario para saber qué hay ese día.
 
+### Fase 2b. Saber cómo va cada proyecto sin preguntar (mediana)
+Pedida por Luis el 2026-12-24. Va justo después de la fase 2 y **antes** de la 3, para que entre en las dos semanas de
+prueba. Necesita su spec.
+
+**Problema:** Luis desarrolla con specs y planes, y las tareas viven en ficheros de cada repo. Tiene que preguntar todo el
+rato qué queda, cómo va y qué está bloqueado.
+
+**Lo que hay hoy (revisado en `mcp/`):**
+- Se puede asociar un repo a un proyecto y crear, cambiar y terminar tareas. Pero las instrucciones solo piden apuntar
+  cuando Luis lo dice, así que lo que avanza en el repo no llega a la app.
+- No existe el concepto de bloqueada. Los estados son Pendiente, En proceso y Terminado.
+- No hay resumen: `listar_proyectos` da solo nombres y `listar_tareas` devuelve todas las tareas con todos sus campos.
+- No se guarda cuándo se termina o se toca una tarea, así que no se puede saber qué proyecto lleva semanas parado.
+
+**Propuesta:**
+1. **Bloqueada, con motivo:** qué se espera, de quién y, si se quiere, cuándo reclamarlo. Es una marca aparte del estado,
+   como «Posponer»: al desbloquearla, sigue donde estaba.
+2. **Las bloqueadas, juntas**, para saber a quién perseguir. Las que toca reclamar salen arriba.
+3. **Estado de un proyecto en una sola consulta** desde Claude: en curso, bloqueado y por quién, y qué toca después.
+4. **Que el avance llegue solo:** al empezar, terminar o bloquear una tarea en un repo asociado, Claude lo refleja en la app.
+5. **Guardar la última actividad** de cada tarea, que hace falta para el punto 6.
+6. **Vista general de cada bloque, sin llenarla:** una línea por proyecto con progreso, abiertas, bloqueadas o vencidas y
+   última actividad. Sirve para decidir a qué bloque y a qué proyecto dar prioridad.
+
+**Por decidir en la spec:** qué se lleva del plan de un repo a la app (todas sus tareas o solo los hitos), y cómo se
+garantiza el punto 4, porque las instrucciones del MCP por sí solas no obligan a Claude.
+
 ### Fase 3. Dos semanas de uso real (sin desarrollo, salvo arreglos)
 **Se sigue adelante si:** se organizan al menos 8 de 10 días laborables. Si no, se busca la causa antes de añadir nada.
 
