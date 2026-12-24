@@ -369,6 +369,33 @@ directamente esa URL en el navegador por defecto al hacer doble clic.
 3. Opcional, para tenerlo en el Dock: arrástralo desde el Escritorio hasta el
    lado derecho del Dock (la zona de documentos/carpetas).
 
+### 5.5 Barra de menús y atajo para apuntar
+
+`deploy/barra` es una app pequeña de macOS (Swift, sin dependencias) que habla con la API local:
+
+- **⌃⌥N** desde cualquier programa abre una ventana para apuntar una tarea. Intro la guarda en la bandeja de entrada y
+  Esc cierra sin perder lo escrito. No necesita permiso de accesibilidad.
+- **Icono en la barra de menús** con el número de tareas abiertas de Hoy y su lista. Se actualiza al abrirlo y cada 5 minutos.
+
+Instalar o actualizar (con la app cerrada, desde su menú → «Salir»):
+
+```bash
+deploy/barra/compilar.sh ~/Applications
+open ~/Applications/"Productividad Barra.app"
+```
+
+Para que arranque sola, en su menú: «Abrir al iniciar sesión».
+
+Pruebas, siempre contra un backend de prueba (se niegan a usar el puerto 8000, pero crean tareas donde apunten):
+
+```bash
+cd deploy/barra
+swiftc -swift-version 5 Nucleo.swift Captura.swift pruebas/main.swift -o /tmp/pruebas-barra
+PRODUCTIVIDAD_API_URL=http://localhost:8123/api /tmp/pruebas-barra
+```
+
+La demo necesita alguna tarea en Hoy. Con una carpeta como argumento, guarda ahí imágenes de la ventana.
+
 ## Decisiones de arquitectura
 
 - **SQLModel en vez de SQLAlchemy + Pydantic por separado**: mismo autor que FastAPI,
