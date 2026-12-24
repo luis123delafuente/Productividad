@@ -88,6 +88,9 @@ cuenta).
 **Terminada cuando:** no hace falta abrir otro calendario para saber qué hay ese día.
 
 ### Fase 2b. Saber cómo va cada proyecto sin preguntar (mediana)
+
+**Instalada en la app de uso diario el 2026-12-24**, con el hook activado. Pendiente: que Luis apruebe las 10 tareas de
+GeoMarketing (CA22) y ver en las dos semanas de uso si Claude escribe `Falta:` y `Espera:` (CA13).
 Pedida por Luis el 2026-12-24. Va justo después de la fase 2 y **antes** de la 3, para que entre en las dos semanas de
 prueba. Spec aprobada: `.harness/specs/estado-proyectos.md`.
 
