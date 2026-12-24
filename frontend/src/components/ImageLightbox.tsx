@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef } from "react";
 import "./ImageLightbox.css";
 
 export interface LightboxImage {
@@ -20,12 +19,18 @@ export function ImageLightbox({
 }) {
   const current = images[index];
   const hasMultiple = images.length > 1;
+  const dialog = useRef<HTMLDialogElement | null>(null);
+
+  // Modal de verdad: se pone por encima de la ventana de la tarea, y Esc cierra solo la imagen.
+  useEffect(() => {
+    const el = dialog.current;
+    el?.showModal();
+    return () => el?.close();
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        onClose();
-      } else if (hasMultiple && e.key === "ArrowLeft") {
+      if (hasMultiple && e.key === "ArrowLeft") {
         onChangeIndex((index - 1 + images.length) % images.length);
       } else if (hasMultiple && e.key === "ArrowRight") {
         onChangeIndex((index + 1) % images.length);
@@ -33,19 +38,19 @@ export function ImageLightbox({
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [hasMultiple, images.length, index, onChangeIndex, onClose]);
+  }, [hasMultiple, images.length, index, onChangeIndex]);
 
   if (!current) return null;
 
-  return createPortal(
-    <div
+  return (
+    <dialog
+      ref={dialog}
       className="image-lightbox"
-      role="dialog"
-      aria-modal="true"
       aria-label={`Vista previa de ${current.filename}`}
-      onClick={onClose}
+      onClose={(e) => !e.currentTarget.open && onClose()}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="image-lightbox__stage" onClick={(e) => e.stopPropagation()}>
+      <div className="image-lightbox__stage">
         <button
           type="button"
           className="image-lightbox__close"
@@ -88,7 +93,6 @@ export function ImageLightbox({
           )}
         </div>
       </div>
-    </div>,
-    document.body
+    </dialog>
   );
 }

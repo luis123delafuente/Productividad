@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
 import type { Agenda, Task } from "../../api/types";
 import { formatWeekday, isSameDay, toISODate } from "../../lib/dates";
+import { useOpenTask } from "../../lib/openTask";
 import { colorStyle, useCalendarColors } from "./colors";
 import { DayColumn, type DropPreview } from "./DayColumn";
 import { SLOT_HEIGHT, allDayCovers, layoutDay, type GridItem } from "./layout";
@@ -20,6 +20,7 @@ interface Props {
 }
 
 function DeadlineMarker({ task }: { task: Task }) {
+  const openTask = useOpenTask();
   const done = task.status === "Terminado";
   const label = (
     <>
@@ -32,14 +33,10 @@ function DeadlineMarker({ task }: { task: Task }) {
   );
   const title = `Entrega: ${task.name}${task.project_name ? ` (${task.project_name})` : ""}`;
   const className = `cal-deadline ${done ? "is-done" : ""}`;
-  return task.project_id ? (
-    <Link className={className} to={`/proyecto/${task.project_id}`} title={title}>
+  return (
+    <button type="button" className={className} title={title} onClick={() => openTask(task)}>
       {label}
-    </Link>
-  ) : (
-    <span className={className} title={title}>
-      {label}
-    </span>
+    </button>
   );
 }
 

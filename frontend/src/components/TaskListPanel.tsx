@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Task, TaskPriority } from "../api/types";
 import { useCategories } from "../hooks/useCategories";
 import { normalize } from "../lib/colors";
-import { isTyping } from "../lib/keyboard";
+import { shortcutsPaused } from "../lib/keyboard";
 import { OLD_DAYS, ageInDays, foldSeries, type SeriesRow } from "../lib/pending";
 import "./PendingPanel.css";
 
@@ -127,7 +127,7 @@ export function TaskListPanel({
   // "/" lleva a la búsqueda desde cualquier punto de la pantalla, salvo si se está escribiendo.
   useEffect(() => {
     function handleSlash(e: KeyboardEvent) {
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || shortcutsPaused(e.target)) return;
       e.preventDefault();
       searchRef.current?.focus();
     }

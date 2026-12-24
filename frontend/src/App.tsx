@@ -1,9 +1,12 @@
-import { useEffect } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useCategories } from "./hooks/useCategories";
 import { useCheckArchive } from "./hooks/useArchive";
 import { CategoryForm } from "./components/CategoryForm";
 import { QuickCapture } from "./components/QuickCapture";
+import { TaskDialog } from "./components/TaskDialog";
+import { OpenTaskContext } from "./lib/openTask";
+import type { Task } from "./api/types";
 import { CalendarReauthBanner } from "./components/CalendarReauthBanner";
 
 function Sidebar() {
@@ -44,6 +47,11 @@ function Sidebar() {
 
 export function App() {
   const checkArchive = useCheckArchive();
+  const { key: page } = useLocation();
+  // Va con la página en la que se abrió: al ir a otra, la ventana se cierra.
+  const [open, setOpen] = useState<{ task: Task; page: string } | null>(null);
+  const openTask = useCallback((task: Task) => setOpen({ task, page }), [page]);
+  const closeTask = useCallback(() => setOpen(null), []);
 
   useEffect(() => {
     // El archivado semanal no depende de que la app este corriendo el domingo
@@ -64,12 +72,15 @@ export function App() {
   }, []);
 
   return (
-    <div className="app-shell">
-      <Sidebar />
-      <main className="main">
-        <CalendarReauthBanner />
-        <Outlet />
-      </main>
-    </div>
+    <OpenTaskContext.Provider value={openTask}>
+      <div className="app-shell">
+        <Sidebar />
+        <main className="main">
+          <CalendarReauthBanner />
+          <Outlet />
+        </main>
+      </div>
+      {open?.page === page && <TaskDialog key={open.task.id} initial={open.task} onClose={closeTask} />}
+    </OpenTaskContext.Provider>
   );
 }

@@ -1,8 +1,18 @@
 import { useCategories } from "../hooks/useCategories";
 import { useActiveProjects } from "../hooks/useProjects";
 
-/** Desplegable con los proyectos activos, por bloque. */
-export function ProjectPicker({ label, onPick }: { label: string; onPick: (projectId: number) => void }) {
+/** Desplegable con los proyectos activos, por bloque. Con `current` enseña dónde está la tarea ahora. */
+export function ProjectPicker({
+  label,
+  onPick,
+  current = null,
+  disabled = false,
+}: {
+  label: string;
+  onPick: (projectId: number) => void;
+  current?: { id: number; name: string } | null;
+  disabled?: boolean;
+}) {
   const { data: categories } = useCategories();
   const { data: projects } = useActiveProjects();
 
@@ -10,7 +20,8 @@ export function ProjectPicker({ label, onPick }: { label: string; onPick: (proje
     <select
       className="project-picker"
       aria-label={label}
-      value=""
+      disabled={disabled}
+      value={current?.id ?? ""}
       onChange={(e) => onPick(Number(e.target.value))}
       // Elegir con flechas no debe mover el foco por la lista.
       onKeyDown={(e) => e.stopPropagation()}
@@ -18,6 +29,8 @@ export function ProjectPicker({ label, onPick }: { label: string; onPick: (proje
       <option value="" disabled>
         Llevar a…
       </option>
+      {/* Archivado, o la lista aún no ha llegado. */}
+      {current && !projects?.some((p) => p.id === current.id) && <option value={current.id}>{current.name}</option>}
       {categories?.map((category) => {
         const own = projects?.filter((p) => p.category_id === category.id) ?? [];
         return own.length === 0 ? null : (

@@ -91,6 +91,8 @@ riesgo:
 - El MCP nunca toca SQLite: todo pasa por la API, para reutilizar el espejo de Google.
 - Herramientas MCP: validar el lote entero antes de aplicar nada, devolver todos los errores juntos y presentar
   un lote parcial como error (`ResultadoParcial`). Toda herramienta nueva necesita fila en `ANOTACIONES`.
+- Una tarea se abre siempre con `useOpenTask()`: la ventana (`TaskDialog`) es una sola y vive en `App`. Lo que se cambie de una
+  tarea va ahí, no en las tarjetas.
 - `order_today` y `order_kanban` son independientes; no unificarlos.
 - Archivado semanal calculado por fecha en el arranque, no con procesos en segundo plano.
 - Frontend: una carpeta `api/` por recurso + hook en `hooks/` con TanStack Query; estilos con tokens en

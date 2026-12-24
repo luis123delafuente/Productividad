@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Task } from "../../api/types";
 import { useSetTaskStatus } from "../../hooks/useTasks";
+import { useOpenTask } from "../../lib/openTask";
 import { addMinutes, formatDuration, minutesSinceMidnight, parseDateTime, parseISODate, toLocalDateTime } from "../../lib/dates";
 import { DEFAULT_PLANNED_MINUTES } from "../../lib/planning";
 import { editedTimes, formatClock } from "./layout";
@@ -19,6 +20,7 @@ interface Props {
 export function BlockPopover({ task, side, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const planTask = usePlanTask();
+  const openTask = useOpenTask();
   const setStatus = useSetTaskStatus();
   const duration = task.planned_minutes ?? DEFAULT_PLANNED_MINUTES;
   const start = minutesSinceMidnight(parseDateTime(task.planned_start!));
@@ -151,6 +153,16 @@ export function BlockPopover({ task, side, onClose }: Props) {
       </div>
 
       <div className="cal-popover__actions">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            onClose();
+            openTask(task);
+          }}
+        >
+          Abrir la tarea
+        </button>
         <button
           type="button"
           className="btn btn--ghost"

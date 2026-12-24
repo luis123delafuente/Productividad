@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { tasksApi, type TaskCreateInput, type WaitingInput } from "../api/tasks";
-import type { TaskPriority, TaskStatus } from "../api/types";
+import type { TaskStatus } from "../api/types";
 
 /** Todas las vistas que muestran tareas. Cualquier cambio en una tarea
  * (estado, fecha, planificacion...) debe refrescarlas todas, para que el
  * ciclo de vida sea el mismo en Hoy, el Kanban y el Calendario. */
 export function invalidateTaskViews(qc: QueryClient) {
+  qc.invalidateQueries({ queryKey: ["task"] });
   qc.invalidateQueries({ queryKey: ["kanban"] });
   qc.invalidateQueries({ queryKey: ["today"] });
   qc.invalidateQueries({ queryKey: ["pending"] });
@@ -29,40 +30,10 @@ export function useCreateTask() {
   });
 }
 
-export function useUpdateTask() {
-  const invalidate = useInvalidateTaskViews();
-  return useMutation({
-    mutationFn: ({
-      id,
-      name,
-      description,
-      priority,
-    }: {
-      id: number;
-      name?: string;
-      description?: string | null;
-      priority?: TaskPriority;
-    }) => tasksApi.update(id, { name, description, priority }),
-    onSuccess: invalidate,
-  });
-}
-
 export function useSetTaskStatus() {
   const invalidate = useInvalidateTaskViews();
   return useMutation({
     mutationFn: ({ id, status }: { id: number; status: TaskStatus }) => tasksApi.updateStatus(id, status),
-    onSuccess: invalidate,
-  });
-}
-
-export function useUpdateDueDate() {
-  const invalidate = useInvalidateTaskViews();
-  return useMutation({
-    mutationFn: ({ id, dueDate, dueTime }: { id: number; dueDate?: string | null; dueTime?: string | null }) =>
-      tasksApi.updateDueDate(id, {
-        ...(dueDate !== undefined ? { due_date: dueDate } : {}),
-        ...(dueTime !== undefined ? { due_time: dueTime } : {}),
-      }),
     onSuccess: invalidate,
   });
 }
@@ -87,14 +58,6 @@ export function useRestoreTask() {
   const invalidate = useInvalidateTaskViews();
   return useMutation({
     mutationFn: (id: number) => tasksApi.restore(id),
-    onSuccess: invalidate,
-  });
-}
-
-export function useDeleteTask() {
-  const invalidate = useInvalidateTaskViews();
-  return useMutation({
-    mutationFn: (id: number) => tasksApi.remove(id),
     onSuccess: invalidate,
   });
 }

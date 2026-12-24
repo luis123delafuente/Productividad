@@ -7,6 +7,7 @@
   box-shadow: var(--shadow-card);
   padding: var(--space-3);
   margin-bottom: var(--space-3);
+  cursor: pointer;
 }
 
 .task-card.is-dragging {
@@ -90,6 +91,10 @@
   margin-bottom: var(--space-2);
 }
 
+.task-card__name:hover {
+  color: var(--color-petrol);
+}
+
 .task-card__name.is-done {
   text-decoration: line-through;
   color: var(--color-ink-faint);
@@ -141,36 +146,6 @@
   color: var(--color-petrol);
 }
 
-.task-card__expanded {
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--color-rule);
-}
-
-.task-card__expanded-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: var(--space-2);
-}
-
-.task-card__expanded-actions .btn {
-  padding: 0;
-  font-size: 12px;
-}
-
-/* Fecha y hora van juntas en una fila: la hora es un matiz de la fecha, no un
-   dato independiente, y en columnas separadas se leia como tal. */
-.task-card__when {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.task-card__when .field {
-  flex: 1;
-  min-width: 0;
-}
-
 .task-card__image-count {
   display: inline-flex;
   align-items: center;
@@ -178,117 +153,4 @@
   font-family: var(--font-display);
   font-size: 11px;
   color: var(--color-ink-faint);
-}
-
-.task-card__desc-field {
-  border-radius: var(--radius-card);
-  transition: background-color 120ms ease, outline-color 120ms ease;
-}
-
-.task-card__desc-field.is-drag-over {
-  background: var(--color-petrol-soft);
-  outline: 1.5px dashed var(--color-petrol);
-  outline-offset: 4px;
-}
-
-.task-card__field-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.task-card__attach-btn {
-  background: transparent;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  font-family: var(--font-display);
-  font-size: 10.5px;
-  padding: 1px 6px;
-  color: var(--color-ink-soft);
-  cursor: pointer;
-}
-
-.task-card__attach-btn:hover:not(:disabled) {
-  color: var(--color-petrol);
-  border-color: var(--color-petrol);
-}
-
-.task-card__attach-btn:disabled {
-  opacity: 0.55;
-  cursor: wait;
-}
-
-.task-card__image-status {
-  font-family: var(--font-display);
-  font-size: 11px;
-  color: var(--color-petrol);
-}
-
-.task-card__image-error {
-  font-size: 11.5px;
-  color: var(--color-danger);
-}
-
-.task-card__images {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-.task-card__image-thumb {
-  position: relative;
-  width: 72px;
-  height: 56px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-rule);
-  overflow: hidden;
-  background: var(--color-paper-sunken);
-}
-
-.task-card__image-open {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: zoom-in;
-}
-
-.task-card__image-open img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.task-card__image-remove {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-pill);
-  border: none;
-  background: rgba(28, 30, 34, 0.78);
-  color: #f6f3e9;
-  font-size: 13px;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  cursor: pointer;
-  transition: opacity 120ms ease, background-color 120ms ease;
-}
-
-.task-card__image-thumb:hover .task-card__image-remove,
-.task-card__image-remove:focus-visible {
-  opacity: 1;
-}
-
-.task-card__image-remove:hover {
-  background: var(--color-danger);
 }

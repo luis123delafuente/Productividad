@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { Task } from "../api/types";
 import type { ReactNode } from "react";
 import { OLD_DAYS, ageInDays, dueLabel, waitingLabel } from "../lib/pending";
+import { onOwnClick, useOpenTask } from "../lib/openTask";
 import { PriorityBadge } from "./PriorityBadge";
 import type { SeriesProps } from "./TaskListPanel";
 
@@ -16,16 +17,17 @@ export function PendingRowBody({
   /** Qué enseñar en el sitio del proyecto si no tiene. */
   loose?: ReactNode;
 }) {
+  const openTask = useOpenTask();
   const due = dueLabel(task);
   const age = ageInDays(task);
   const waiting = waitingLabel(task);
 
   return (
-    <div className="pending-row__body">
-      <span className="pending-row__name">
+    <div className="pending-row__body" onClick={onOwnClick(() => openTask(task))}>
+      <button type="button" className="pending-row__name" onClick={() => openTask(task)} title="Abrir la tarea">
         {task.plan_ref && <span className="task-code">{task.plan_ref}</span>}
         {task.name}
-      </span>
+      </button>
       {waiting && <span className="task-waiting">{waiting}</span>}
       <div className="pending-row__meta">
         <PriorityBadge priority={task.priority} />

@@ -3,7 +3,7 @@ import { DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } f
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { usePending } from "../hooks/usePending";
 import { useReorderToday, useToday } from "../hooks/useToday";
-import { isTyping } from "../lib/keyboard";
+import { shortcutsPaused } from "../lib/keyboard";
 import { TaskCard } from "../components/TaskCard";
 import { PendingPanel } from "../components/PendingPanel";
 import { TodayQuickAddForm } from "../components/TodayQuickAddForm";
@@ -30,7 +30,7 @@ export function TodayView() {
   useEffect(() => {
     if (panelOpen) return;
     function handleSlash(e: KeyboardEvent) {
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || shortcutsPaused(e.target)) return;
       e.preventDefault();
       togglePanel(true, true);
     }

@@ -13,7 +13,7 @@ export function SubtaskChecklist({ taskId, subtasks }: { taskId: number; subtask
   const toggleSubtask = useToggleSubtask();
   const deleteSubtask = useDeleteSubtask();
 
-  function handleAdd(e: React.FormEvent) {
+  function handleAdd(e: React.SyntheticEvent) {
     e.preventDefault();
     if (!draft.trim()) return;
     createSubtask.mutate({ taskId, name: draft.trim() });
@@ -49,6 +49,8 @@ export function SubtaskChecklist({ taskId, subtasks }: { taskId: number; subtask
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          // Lo escrito sin pulsar Intro no se pierde al cerrar la ventana.
+          onBlur={handleAdd}
           placeholder="Añadir subtarea..."
         />
       </form>

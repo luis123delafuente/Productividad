@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useCreateTask } from "../hooks/useTasks";
-import { isTyping } from "../lib/keyboard";
+import { shortcutsPaused } from "../lib/keyboard";
 import "./QuickCapture.css";
 
 /** Apuntar una tarea al vuelo desde cualquier pantalla. Va a la bandeja de entrada:
@@ -19,8 +19,7 @@ export function QuickCapture() {
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
-      if (e.key !== "n" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
-      if (document.querySelector("dialog[open]")) return;
+      if (e.key !== "n" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || shortcutsPaused(e.target)) return;
       e.preventDefault();
       setSaved(null);
       dialog.current?.showModal();

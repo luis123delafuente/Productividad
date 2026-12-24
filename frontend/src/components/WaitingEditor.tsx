@@ -25,7 +25,10 @@ export function WaitingEditor({ task, onClose }: { task: Task; onClose: () => vo
       aria-label={`A quién espera: ${task.name}`}
       onSubmit={handleSubmit}
       onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
+        if (e.key === "Escape") {
+          e.preventDefault(); // que no cierre además la ventana de la tarea
+          onClose();
+        }
         // Las flechas y el Intro son del formulario, no de la lista.
         e.stopPropagation();
       }}

@@ -455,7 +455,7 @@
   color: var(--color-rust);
   background: var(--color-rust-soft);
   border: 1px solid color-mix(in srgb, var(--color-rust) 40%, transparent);
-  text-decoration: none;
+  text-align: left;
   font-weight: 500;
 }
 
@@ -654,6 +654,11 @@
   touch-action: none;
   user-select: none;
   border-left: 3px solid var(--cal-color, var(--color-rule));
+}
+
+.cal-tray-row .pending-row__body,
+.cal-tray-row .pending-row__name {
+  cursor: inherit;
 }
 
 .cal-tray-row.is-dragging {

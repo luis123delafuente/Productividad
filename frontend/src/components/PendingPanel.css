@@ -139,12 +139,21 @@
 .pending-row__body {
   flex: 1 1 0;
   min-width: 0;
+  cursor: pointer;
 }
 
 .pending-row__name {
   display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
   font-size: 14px;
   overflow-wrap: anywhere;
+}
+
+.pending-row__name:hover {
+  color: var(--color-petrol);
 }
 
 .pending-row__meta {
