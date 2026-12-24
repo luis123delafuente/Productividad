@@ -45,7 +45,7 @@ export interface Task {
   id: number;
   project_id: number | null;
   project_name: string | null;
-  /** Bloque del proyecto. Solo viene relleno en la agenda (calendario). */
+  /** Bloque del proyecto. Solo viene relleno en la agenda y en las pendientes. */
   category_id?: number | null;
   name: string;
   description: string | null;
@@ -62,6 +62,8 @@ export interface Task {
   is_archived: boolean;
   archived_at: string | null;
   in_today: boolean;
+  /** "Ahora no": sale plegada en "Más adelante". Independiente de la prioridad. */
+  postponed: boolean;
   google_event_id: string | null;
   calendar_sync_warning: string | null;
   subtasks: Subtask[];
@@ -71,6 +73,15 @@ export interface Task {
 export interface TodayResponse {
   selected: Task[];
   suggestions: Task[];
+  /** Días organizados de los últimos 10 laborables. */
+  organized_days: number;
+}
+
+/** Tareas abiertas que no están en Hoy, ya ordenadas por el backend. */
+export interface PendingResponse {
+  urgentes: Task[];
+  pendientes: Task[];
+  mas_adelante: Task[];
 }
 
 export type KanbanColumns = Record<TaskStatus, Task[]>;

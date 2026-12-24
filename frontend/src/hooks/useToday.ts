@@ -6,17 +6,6 @@ export function useToday() {
   return useQuery({ queryKey: ["today"], queryFn: todayApi.get });
 }
 
-export function useAddSuggestion() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (taskId: number) => todayApi.addSuggestion(taskId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["today"] });
-      qc.invalidateQueries({ queryKey: ["kanban"] });
-    },
-  });
-}
-
 export function useReorderToday() {
   const qc = useQueryClient();
   const key = ["today"] as const;

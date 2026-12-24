@@ -8,6 +8,7 @@ import type { TaskPriority, TaskStatus } from "../api/types";
 export function invalidateTaskViews(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: ["kanban"] });
   qc.invalidateQueries({ queryKey: ["today"] });
+  qc.invalidateQueries({ queryKey: ["pending"] });
   qc.invalidateQueries({ queryKey: ["projects"] });
   qc.invalidateQueries({ queryKey: ["archive"] });
   qc.invalidateQueries({ queryKey: ["agenda"] });

@@ -1,0 +1,252 @@
+.pending-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pending-panel__header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.pending-panel__title {
+  font-size: 15px;
+}
+
+.pending-panel__count,
+.pending-panel__hint {
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: var(--color-ink-soft);
+}
+
+.pending-panel__hint {
+  margin-left: auto;
+}
+
+.pending-panel__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.pending-panel__filters input,
+.pending-panel__filters select,
+.pending-panel__old {
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-raised);
+  border-radius: var(--radius-card);
+  padding: var(--space-1) var(--space-2);
+  font-size: 13px;
+  min-width: 0;
+}
+
+.pending-panel__filters select {
+  flex: 1 1 110px;
+}
+
+.pending-panel__search {
+  flex: 1 0 100%;
+  padding: var(--space-2) var(--space-3) !important;
+}
+
+.pending-panel__old.is-active {
+  background: var(--color-petrol-soft);
+  border-color: var(--color-petrol);
+  color: var(--color-petrol);
+}
+
+.pending-panel__notice {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-card);
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.pending-panel__notice button {
+  border: none;
+  background: none;
+  padding: 0 var(--space-1);
+}
+
+.pending-panel__empty {
+  padding: var(--space-5) 0;
+  text-align: center;
+  color: var(--color-ink-soft);
+  font-size: 13px;
+}
+
+.pending-panel__group {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.pending-panel__group:first-child {
+  margin-top: 0;
+}
+
+.pending-panel__group--urgent {
+  color: var(--color-rust);
+}
+
+.pending-panel__group button {
+  border: none;
+  background: none;
+  padding: var(--space-1) 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.pending-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pending-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-rule);
+  scroll-margin: var(--space-6);
+}
+
+.pending-row:hover,
+.pending-row:focus,
+.pending-row:focus-within {
+  background: var(--color-paper-raised);
+}
+
+.pending-row:focus {
+  outline: 2px solid var(--color-petrol);
+  outline-offset: -2px;
+}
+
+.pending-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pending-row__name {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.pending-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: var(--color-ink-soft);
+}
+
+.pending-row__meta .stamp {
+  font-size: 9px;
+  padding: 0 5px;
+}
+
+.pending-row__project {
+  text-decoration: none;
+}
+
+.pending-row__project:hover {
+  color: var(--color-petrol);
+  text-decoration: underline;
+}
+
+.pending-row__doing {
+  color: var(--color-petrol);
+}
+
+.pending-row__due {
+  color: var(--color-rust);
+}
+
+.pending-row__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Superpuestas al texto: ocultas no le quitan ancho al nombre de la tarea. */
+.pending-row__secondary {
+  position: absolute;
+  right: 100%;
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  background: var(--color-paper-raised);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pending-row:hover .pending-row__secondary,
+.pending-row:focus .pending-row__secondary,
+.pending-row:focus-within .pending-row__secondary {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pending-row__actions button {
+  border: 1px solid transparent;
+  background: none;
+  border-radius: var(--radius-card);
+  padding: 2px 6px;
+  font-size: 12px;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+
+.pending-row__secondary button:hover {
+  color: var(--color-ink);
+  border-color: var(--color-rule);
+}
+
+.pending-row__secondary button.is-confirming {
+  color: var(--color-paper-raised);
+  background: var(--color-danger);
+}
+
+.pending-row__actions .pending-row__add {
+  border-color: var(--color-petrol);
+  color: var(--color-petrol);
+  font-weight: 600;
+}
+
+.pending-row__actions .pending-row__add:hover {
+  background: var(--color-petrol);
+  color: var(--color-paper-raised);
+}
+
+/* Sin ratón no hay "pasar por encima": las acciones se ven siempre. */
+@media (hover: none) {
+  .pending-row {
+    flex-wrap: wrap;
+  }
+
+  .pending-row__secondary {
+    position: static;
+    background: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

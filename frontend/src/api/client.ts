@@ -1,4 +1,5 @@
-export const API_BASE_URL = "http://localhost:8000/api";
+// VITE_API_URL solo se usa para probar un build contra un backend aparte, sin tocar los datos reales.
+export const API_BASE_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 const BASE_URL = API_BASE_URL;
 
 export class ApiError extends Error {

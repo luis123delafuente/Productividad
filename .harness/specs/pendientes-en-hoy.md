@@ -36,43 +36,43 @@ En ventanas estrechas, Pendientes va debajo de las elegidas.
 ## Criterios de aceptación
 
 ### Backend
-- [ ] CA1: `GET /api/tasks/pending` devuelve las pendientes en tres listas (`urgentes`, `pendientes`, `mas_adelante`).
+- [x] CA1: `GET /api/tasks/pending` devuelve las pendientes en tres listas (`urgentes`, `pendientes`, `mas_adelante`).
   Ninguna tarea sale en dos listas. Cada una incluye proyecto y bloque. — pytest, con casos de tarea suelta, terminada,
   archivada, ya en Hoy, de proyecto archivado, pospuesta (sale en `mas_adelante`) y pospuesta vencida (sale en `urgentes`).
-- [ ] CA2: Orden. `urgentes`: por fecha y, a igual fecha, por prioridad. Las otras dos: primero En proceso, después por
+- [x] CA2: Orden. `urgentes`: por fecha y, a igual fecha, por prioridad. Las otras dos: primero En proceso, después por
   prioridad y después de más reciente a más antigua. — pytest.
-- [ ] CA3: Quitar de Hoy una tarea suelta **no la borra**: vuelve a Pendientes con sus datos, y su evento de Google, si
+- [x] CA3: Quitar de Hoy una tarea suelta **no la borra**: vuelve a Pendientes con sus datos, y su evento de Google, si
   lo tiene, no se toca. — pytest.
-- [ ] CA4: Se guarda una fila por día organizado, sin duplicados. Quitar tareas, completarlas o abrir la app no cuenta.
+- [x] CA4: Se guarda una fila por día organizado, sin duplicados. Quitar tareas, completarlas o abrir la app no cuenta.
   — pytest para cada acción que cuenta y para las que no.
-- [ ] CA5: `GET /api/today` devuelve también cuántos de los últimos 10 días de lunes a viernes, hoy incluido, están
+- [x] CA5: `GET /api/today` devuelve también cuántos de los últimos 10 días de lunes a viernes, hoy incluido, están
   organizados. No descuenta festivos. — pytest con fechas fijas, incluido un fin de semana.
 
-- [ ] CA16: Se puede posponer una tarea y quitarle la marca. Añadirla a Hoy se la quita. Posponer no cambia la prioridad,
+- [x] CA16: Se puede posponer una tarea y quitarle la marca. Añadirla a Hoy se la quita. Posponer no cambia la prioridad,
   las fechas ni Google Calendar. — pytest.
-- [ ] CA17: Una base de datos con el esquema actual se actualiza al arrancar sin perder ningún dato, y ninguna tarea
+- [x] CA17: Una base de datos con el esquema actual se actualiza al arrancar sin perder ningún dato, y ninguna tarea
   queda pospuesta. Arrancar otra vez no cambia nada. — pytest sobre una SQLite temporal con el esquema antiguo.
 
 ### Pantalla Hoy
-- [ ] CA6: `+` pasa la tarea a Hoy con un clic. Al quitarla de Hoy vuelve a Pendientes. — navegador.
-- [ ] CA7: La búsqueda filtra por nombre y proyecto, sin distinguir mayúsculas ni acentos, y se combina con los filtros
+- [x] CA6: `+` pasa la tarea a Hoy con un clic. Al quitarla de Hoy vuelve a Pendientes. — navegador.
+- [x] CA7: La búsqueda filtra por nombre y proyecto, sin distinguir mayúsculas ni acentos, y se combina con los filtros
   de bloque, proyecto y prioridad. Con una búsqueda activa, "Más adelante" se despliega si tiene resultados. — navegador.
-- [ ] CA8: Teclado: `/` lleva a la búsqueda, `↑` y `↓` recorren la lista, `Intro` añade a Hoy y deja el foco en la
+- [x] CA8: Teclado: `/` lleva a la búsqueda, `↑` y `↓` recorren la lista, `Intro` añade a Hoy y deja el foco en la
   siguiente, `Esc` limpia la búsqueda. Los atajos no actúan al escribir en otro campo. — navegador, sin usar el ratón.
-- [ ] CA9: Cada pendiente permite, sin abrir su proyecto: marcarla como hecha, posponerla o devolverla a
+- [x] CA9: Cada pendiente permite, sin abrir su proyecto: marcarla como hecha, posponerla o devolverla a
   Pendientes, y borrarla con un segundo clic de confirmación. — navegador.
-- [ ] CA10: Las pendientes con más de 60 días muestran su antigüedad, y un filtro "Antiguas" enseña solo esas, para el
+- [x] CA10: Las pendientes con más de 60 días muestran su antigüedad, y un filtro "Antiguas" enseña solo esas, para el
   repaso inicial. — navegador.
-- [ ] CA11: Desaparece el bloque de sugerencias de la pantalla. La API las mantiene porque las usa `ver_agenda`.
+- [x] CA11: Desaparece el bloque de sugerencias de la pantalla. La API las mantiene porque las usa `ver_agenda`.
   — navegador y tests del MCP en verde.
-- [ ] CA12: Si falla una acción, la tarea vuelve a su sitio y se muestra un aviso. — navegador, con el backend de prueba
+- [x] CA12: Si falla una acción, la tarea vuelve a su sitio y se muestra un aviso. — navegador, con el backend de prueba
   parado.
 
 ### Claude (MCP)
-- [ ] CA13: Quitar de Hoy una tarea suelta pasa a ser un cambio directo, y ningún texto del MCP ni del README dice que la
+- [x] CA13: Quitar de Hoy una tarea suelta pasa a ser un cambio directo, y ningún texto del MCP ni del README dice que la
   borra. — tests del MCP con los dos Python.
 
-- [ ] CA18: `listar_tareas` indica si una tarea está pospuesta, y `actualizar_tareas` puede posponerla o quitarle la marca
+- [x] CA18: `listar_tareas` indica si una tarea está pospuesta, y `actualizar_tareas` puede posponerla o quitarle la marca
   como cambio directo. — tests del MCP con los dos Python.
 
 ### Cierre

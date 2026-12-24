@@ -45,7 +45,8 @@ Hecha en la rama `fase-0-imagenes` el 2026-12-24. Servicio reiniciado y primera 
 **Terminada cuando:** el árbol de git está limpio y una imagen se recupera desde una copia.
 
 ### Fase 1. Organizar el día desde una sola pantalla (mediana)
-Spec aprobada: `.harness/specs/pendientes-en-hoy.md`.
+Spec aprobada: `.harness/specs/pendientes-en-hoy.md`. Programada y probada el 2026-12-24 en la rama
+`feature/pendientes-en-hoy`; falta el visto bueno de Luis para pasarla a la app de uso diario.
 
 - En **Hoy**, junto a lo elegido, una lista **Pendientes** con todas las tareas abiertas de todos los proyectos.
 - Buscar, filtrar por bloque, proyecto y prioridad, y pasar una tarea a Hoy con un clic o con el teclado.
@@ -63,6 +64,13 @@ Spec aprobada: `.harness/specs/pendientes-en-hoy.md`.
 - Leer varios calendarios de Google y elegir en Ajustes cuáles se ven, cada uno con su color.
 - Mostrar en Hoy la línea de horas del día, con las reuniones y las tareas elegidas, que se arrastran a su hueco. Luis
   la quiere desde el principio, sin pasar antes por una lista simple de reuniones (2026-12-24).
+- Rehacer cómo se planifica en el calendario actual, que funciona pero a Luis no le resulta práctico (2026-12-24):
+  - **Meter tareas**: ahora se arrastran desde una lista larga con filtro por proyecto. Quiere algo más visual y sencillo.
+  - **Hora exacta**: no puede poner las 9:15. El arrastre ajusta a 30 minutos (`SLOT_MINUTES` en `layout.ts`) y el panel
+    de la tarea (`BlockPopover.tsx`) cambia la duración, pero no la hora.
+  - **Duración**: ajustarla es incómodo. Solo se puede con botones de 30, 60, 90 y 120 minutos o escribiendo los minutos
+    en el panel; el bloque no se puede estirar en el calendario. Quiere una forma más directa.
+  - **Solapes**: dos cosas a la misma hora se ven muy mal, porque se reparten el ancho del día en columnas estrechas.
 - La escritura no cambia: solo las tareas con fecha y hora crean evento, y en el calendario principal.
 
 Solo Google: Luis no usa otros calendarios (confirmado el 2026-12-24). Teams queda para la versión de equipos.

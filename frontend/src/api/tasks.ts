@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Task, TaskPriority, TaskStatus } from "./types";
+import type { PendingResponse, Task, TaskPriority, TaskStatus } from "./types";
 
 export interface TaskCreateInput {
   // Sin project_id: tarea suelta, sin proyecto (creada desde Hoy).
@@ -14,6 +14,7 @@ export interface TaskCreateInput {
 }
 
 export const tasksApi = {
+  pending: () => api.get<PendingResponse>("/tasks/pending"),
   get: (id: number) => api.get<Task>(`/tasks/${id}`),
   create: (input: TaskCreateInput) => api.post<Task>("/tasks", input),
   update: (id: number, input: { name?: string; description?: string | null; priority?: TaskPriority }) =>
@@ -28,6 +29,7 @@ export const tasksApi = {
   updatePlanning: (id: number, patch: { planned_start?: string | null; planned_minutes?: number | null }) =>
     api.patch<Task>(`/tasks/${id}/planning`, patch),
   toggleInToday: (id: number, in_today: boolean) => api.patch<Task>(`/tasks/${id}/in_today`, { in_today }),
+  setPostponed: (id: number, postponed: boolean) => api.patch<Task>(`/tasks/${id}/postponed`, { postponed }),
   restore: (id: number) => api.post<Task>(`/tasks/${id}/restore`),
   remove: (id: number) => api.delete<{ calendar_sync_warning: string | null }>(`/tasks/${id}`),
 };

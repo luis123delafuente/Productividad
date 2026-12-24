@@ -2,8 +2,9 @@ import { DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } f
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useReorderToday, useToday } from "../hooks/useToday";
 import { TaskCard } from "../components/TaskCard";
-import { SuggestionCard } from "../components/SuggestionCard";
+import { PendingPanel } from "../components/PendingPanel";
 import { TodayQuickAddForm } from "../components/TodayQuickAddForm";
+import "./TodayView.css";
 
 export function TodayView() {
   const { data, isLoading } = useToday();
@@ -27,45 +28,42 @@ export function TodayView() {
           <h1 className="main__title">Hoy</h1>
           <p className="main__subtitle">Lo que tú decides que importa hoy. Nada más.</p>
         </div>
+        {data && (
+          <p className="today-organized" title="Días en los que has elegido, ordenado o planificado algo">
+            Días organizados: {data.organized_days} de los últimos 10 laborables
+          </p>
+        )}
       </div>
 
-      <div style={{ marginBottom: "var(--space-3)" }}>
-        <TodayQuickAddForm />
-      </div>
-
-      {isLoading && <p>Cargando...</p>}
-
-      {data && data.selected.length === 0 && (
-        <div className="empty-state">
-          <p className="empty-state__title">Todavía no has elegido nada para hoy</p>
-          <p>Añade una tarea rápida arriba, elige tareas desde cualquier proyecto, o revisa las sugerencias de abajo.</p>
-        </div>
-      )}
-
-      {data && data.selected.length > 0 && (
-        <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-          <SortableContext items={data.selected.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-            <div>
-              {data.selected.map((task) => (
-                <TaskCard key={task.id} task={task} showChecklist showProjectTag />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-      )}
-
-      {data && data.suggestions.length > 0 && (
-        <div style={{ marginTop: "var(--space-6)" }}>
-          <h2 style={{ fontSize: 13, color: "var(--color-ink-soft)", marginBottom: "var(--space-2)" }}>
-            Sugerencias (prioridad alta, vencen pronto)
-          </h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-            {data.suggestions.map((task) => (
-              <SuggestionCard key={task.id} task={task} />
-            ))}
+      <div className="today-layout">
+        <div className="today-layout__selected">
+          <div className="today-layout__quick-add">
+            <TodayQuickAddForm />
           </div>
+
+          {isLoading && <p>Cargando...</p>}
+
+          {data && data.selected.length === 0 && (
+            <div className="empty-state">
+              <p className="empty-state__title">Todavía no has elegido nada para hoy</p>
+              <p>Elige de tus pendientes o añade una tarea rápida arriba.</p>
+            </div>
+          )}
+
+          {data && data.selected.length > 0 && (
+            <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+              <SortableContext items={data.selected.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+                <div>
+                  {data.selected.map((task) => (
+                    <TaskCard key={task.id} task={task} showChecklist showProjectTag />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
+          )}
         </div>
-      )}
+        <PendingPanel />
+      </div>
     </div>
   );
 }

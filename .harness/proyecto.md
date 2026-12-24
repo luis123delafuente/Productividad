@@ -37,7 +37,8 @@ asistente es Claude (Desktop y Code) a través del servidor MCP de `mcp/`.
 ## Zonas delicadas
 
 - **Migraciones a mano** (`backend/app/database.py`): `create_all` + `ALTER TABLE` puntuales y un rebuild de
-  `task` con lista de columnas fija. No hay Alembic ni tests de migración. Toda columna nueva necesita su parche.
+  `task` con lista de columnas fija. No hay Alembic. Toda columna nueva necesita su parche y su test
+  (`tests/test_migracion.py`, con el esquema anterior).
 - **Datos reales**: `backend/data/app.db` es la base de datos que usa el usuario a diario. Backups automáticos en
   `backend/data/backups/` al arrancar y cada 24 h con el servicio vivo (`app/backup.py`; 30 recientes + uno por día
   14 días + uno por semana 8 semanas). El diario solo se activa vía lifespan: los tests usan `TestClient` sin `with`.
