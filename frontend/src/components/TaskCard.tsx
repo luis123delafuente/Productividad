@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -31,11 +32,22 @@ export function TaskCard({
   const setTaskStatus = useSetTaskStatus();
   const isDone = task.status === "Terminado";
 
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
     data: { status: task.status },
     disabled: { droppable: !reorderable },
   });
+
+  // Al soltar llega un clic sobre lo que se agarró. dnd-kit no deja que llegue a React, pero el navegador
+  // seguiría el enlace o marcaría la casilla igualmente.
+  useEffect(() => {
+    if (!isDragging) return;
+    const ignore = (e: MouseEvent) => e.preventDefault();
+    window.addEventListener("click", ignore, true);
+    return () => {
+      setTimeout(() => window.removeEventListener("click", ignore, true), 50);
+    };
+  }, [isDragging]);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -57,13 +69,16 @@ export function TaskCard({
   }
 
   return (
+    // Se arrastra desde cualquier punto. Un clic sin mover sigue abriendo la tarea o pulsando el botón:
+    // el arrastre no empieza hasta mover unos píxeles (activationConstraint).
     <div
       ref={setNodeRef}
       style={style}
+      {...listeners}
       onClick={onOwnClick(() => openTask(task))}
       className={`task-card ${isDragging ? "is-dragging" : ""} ${isDone ? "is-done" : ""} ${showChecklist ? "task-card--checklist" : ""}`}
     >
-      <div className="task-card__drag-handle" {...listeners} {...attributes} aria-label="Mover tarea">
+      <div className="task-card__drag-handle" aria-hidden="true">
         ⠿
       </div>
       {showChecklist && (
@@ -95,6 +110,7 @@ export function TaskCard({
           <PriorityBadge priority={task.priority} />
           {showProjectTag && task.project_name && task.project_id && (
             <Link
+              draggable={false}
               to={`/proyecto/${task.project_id}`}
               className="task-card__project-tag"
               title={`Ir al proyecto "${task.project_name}"`}
@@ -107,7 +123,7 @@ export function TaskCard({
             <span className={`task-card__due ${isOverdue(task) ? "is-overdue" : ""}`}>{dueLabel}</span>
           )}
           {plannedLabel && (
-            <Link className="task-card__planned" to={plannedLink!} title="Planificada en el calendario">
+            <Link draggable={false} className="task-card__planned" to={plannedLink!} title="Planificada en el calendario">
               {plannedLabel}
             </Link>
           )}
