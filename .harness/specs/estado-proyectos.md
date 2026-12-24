@@ -1,5 +1,5 @@
 # Spec: Saber cómo va cada proyecto sin preguntar
-Estado: borrador (2026-12-24)
+Estado: aprobada (2026-12-24)
 
 Fase 2b de `.harness/hoja-de-ruta.md`. Va antes de las dos semanas de uso.
 
@@ -62,6 +62,17 @@ esté al día solo.
 - [ ] CA19: Un proyecto con tareas abiertas y sin actividad en 14 días se marca «parado». — pytest con fechas fijas.
 - [ ] CA20: Un proyecto con plan enseña sus tareas con el código, el hito y «Falta». — navegador.
 
+### Menos ruido y apuntar más fácil (I-1, I-2 e I-3 de `.harness/ideas.md`)
+- [ ] CA23: Tres o más tareas abiertas del mismo proyecto que solo cambian en el número final («Clase 1», «Clase 2»…) son una
+  serie: en Pendientes y en «Por colocar» sale solo la siguiente, con «0 de 20». Las urgentes salen siempre, buscar
+  encuentra cualquiera y la serie se puede desplegar. — pytest y navegador.
+- [ ] CA24: Posponer o recuperar una serie plegada lo hace con todas las suyas de esa lista. — navegador.
+- [ ] CA25: Desde cualquier pantalla se apunta una tarea sin proyecto y sin que entre en Hoy, con el ratón o con la tecla
+  «n». — navegador.
+- [ ] CA26: Las tareas sin proyecto salen juntas en Pendientes, en «Bandeja de entrada», y se llevan a un proyecto desde la
+  misma fila. — pytest y navegador.
+- [ ] CA27: Las instrucciones del MCP piden subtareas solo si Luis las pide. — test del texto.
+
 ### Cierre
 - [ ] CA21: Las 355 tareas actuales no cambian al actualizar la base. — test de migración, y ensayo con una copia.
 - [ ] CA22: GeoMarketing queda asociado y sus 10 tareas abiertas se ven bien, con las que esperan al Bench y a MDF como
@@ -89,7 +100,8 @@ El plan manda sobre la app y la app no escribe en el plan. Así no puede estrope
 ## Datos
 
 - `task`: columnas nuevas, vacías al migrar: `waiting_for` (qué), `waiting_on` (quién), `follow_up_date`, `remaining`
-  (qué falta), `plan_ref`, `plan_milestone`, `plan_depends_on` y `last_activity_at`.
+  (qué falta), `plan_ref`, `plan_milestone`, `plan_depends_on`, `last_activity_at`, y dos para saber qué vino del plan (`plan_checked`,
+  `waiting_from_plan`): así, quitar una espera del plan no borra una puesta a mano, y reabrir en el plan reabre en la app.
 - `project`: `plan_total`, `plan_done` y `plan_synced_at`.
 - `(project_id, plan_ref)` identifica la tarea, también si está archivada, para no crearla dos veces.
 - `last_activity_at` cambia al tocar una tarea o sus subtareas, no con las limpiezas automáticas. Al migrar se rellena con la
@@ -116,8 +128,9 @@ El plan manda sobre la app y la app no escribe en el plan. Así no puede estrope
 - 2026-12-24 (Luis): a la app van las tareas del plan, no solo los hitos ni las subtareas. Cada una dice qué falta; se
   distingue esperar a alguien de esperar a otra tarea; las cerradas solo cuentan para el progreso; el hito es una etiqueta.
 
+- 2026-12-24 (Luis): aprobada con I-1, I-2 e I-3 dentro, el hook en `~/.claude/settings.json` y las líneas `Falta:` y `Espera:`
+  en el plan de GeoMarketing.
+
 ## Abierto
 
-- Aprobación de la spec.
-- Permiso de Luis para añadir el hook a `~/.claude/settings.json`, que afecta a todas sus sesiones de Claude Code.
-- Permiso para escribir `Falta:` y `Espera:` en las 10 tareas abiertas del plan de GeoMarketing (CA22).
+Nada pendiente.

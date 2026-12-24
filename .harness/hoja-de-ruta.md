@@ -89,7 +89,7 @@ cuenta).
 
 ### Fase 2b. Saber cómo va cada proyecto sin preguntar (mediana)
 Pedida por Luis el 2026-12-24. Va justo después de la fase 2 y **antes** de la 3, para que entre en las dos semanas de
-prueba. Spec en borrador: `.harness/specs/estado-proyectos.md`.
+prueba. Spec aprobada: `.harness/specs/estado-proyectos.md`.
 
 **Problema:** Luis desarrolla con specs y planes, y las tareas viven en ficheros de cada repo. Tiene que preguntar todo el
 rato qué queda, cómo va y qué está bloqueado.
