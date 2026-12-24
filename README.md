@@ -98,15 +98,17 @@ sirve el contenido de `frontend/dist` tal cual esté en ese momento.
 
 ## 3. Conectar Google Calendar (paso manual, una sola vez)
 
-La integración hace dos cosas con tu calendario **principal** de Google:
+La integración hace dos cosas con Google Calendar:
 
-- **Escribe** un evento solo para las tareas cuya entrega tiene **fecha y hora**: un
+- **Escribe**, siempre en tu calendario **principal**, un evento solo para las tareas cuya entrega tiene **fecha y hora**: un
   bloque de **1 hora** a esa hora. Una tarea con solo fecha no va a Google. Quitar la
   hora o la fecha borra el evento, y cambiarlas lo actualiza. Completar una tarea nunca
   borra su evento (queda como registro). Los eventos de todo el día creados antes de
   esta regla se quedan como están hasta que cambies la fecha de su tarea.
-- **Lee** tus eventos para mostrarlos en la pantalla **Calendario** de la app, junto a
-  tus tareas planificadas. La planificación (cuándo piensas hacer una tarea) vive solo
+- **Lee** los eventos de los calendarios que elijas en **Ajustes** (de entrada, solo el
+  principal) para mostrarlos en la pantalla **Calendario** de la app, junto a tus tareas
+  planificadas. Si la cuenta se conectó antes de poder elegir calendarios, Ajustes pide
+  volver a conectarla para aceptar el permiso de ver la lista. La planificación (cuándo piensas hacer una tarea) vive solo
   en la app y nunca se envía a Google.
 
 Para habilitarla:
@@ -417,7 +419,9 @@ Comprobado explícitamente antes de dar el trabajo por terminado (ver
 - El archivado semanal es idempotente, se calcula por fecha (no por reloj de fondo) y
   nunca toca tareas de proyectos archivados manualmente (`test_archive_service.py`).
 - Las subtareas nunca cambian el estado de la tarea padre (`test_tasks_api.py`).
-- Servidor MCP (`mcp/tests`, 70 tests, con Python 3.9 y con el del backend):
+- Geometría del calendario (`npm test` en `frontend/`, con vitest): ajuste de 5 en 5 minutos,
+  estirado, horas escritas a mano y solapes. El resto del frontend no tiene tests.
+- Servidor MCP (`mcp/tests`, 72 tests, con Python 3.9 y con el del backend):
   - una vista previa nunca cambia nada;
   - un código reutilizado, caducado o con el estado cambiado entre medias no aplica nada;
   - un lote con un cambio que necesita confirmación, o con cualquier error, no aplica nada

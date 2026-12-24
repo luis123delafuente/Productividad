@@ -243,9 +243,11 @@ def test_list_events_returns_timed_and_all_day_without_cancelled(monkeypatch, se
 
     _fake_google_items(monkeypatch, GOOGLE_ITEMS)
 
-    events = calendar_service.list_events(session, date(2026, 10, 19), date(2026, 10, 26))
+    read = calendar_service.list_events(session, date(2026, 10, 19), date(2026, 10, 26))
 
-    assert events == [
-        {"id": "a", "summary": "Reunion", "start": "2026-10-22T10:00:00+02:00", "end": "2026-10-22T11:00:00+02:00", "all_day": False},
-        {"id": "b", "summary": "Festivo", "start": "2026-10-22", "end": "2026-10-23", "all_day": True},
+    primary = {"calendar_id": "primary", "calendar_name": "Principal", "color": None}
+    assert read.failed == []
+    assert read.events == [
+        {"id": "a", "summary": "Reunion", "start": "2026-10-22T10:00:00+02:00", "end": "2026-10-22T11:00:00+02:00", "all_day": False, **primary},
+        {"id": "b", "summary": "Festivo", "start": "2026-10-22", "end": "2026-10-23", "all_day": True, **primary},
     ]

@@ -150,6 +150,17 @@ class OrganizedDay(SQLModel, table=True):
     day: date = Field(primary_key=True)
 
 
+class GoogleCalendarPref(SQLModel, table=True):
+    """Calendario de Google elegido en Ajustes. Sin fila: el principal
+    (id "primary") se ve y los demas no."""
+
+    id: str = Field(primary_key=True)
+    name: str
+    visible: bool = Field(default=False)
+    # None = sin color propio (gris, como siempre).
+    color: Optional[str] = None
+
+
 class GoogleToken(SQLModel, table=True):
     """Fila unica (id=1) con las credenciales OAuth del usuario."""
 

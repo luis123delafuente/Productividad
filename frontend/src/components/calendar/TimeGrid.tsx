@@ -16,6 +16,7 @@ interface Props {
   selectedTaskId: number | null;
   onSelect: (taskId: number | null) => void;
   onOpenDay: (day: Date) => void;
+  bodyRef: React.Ref<HTMLDivElement>;
 }
 
 function DeadlineMarker({ task }: { task: Task }) {
@@ -53,6 +54,7 @@ export function TimeGrid({
   selectedTaskId,
   onSelect,
   onOpenDay,
+  bodyRef,
 }: Props) {
   const hours = Array.from({ length: lastHour - firstHour }, (_, i) => firstHour + i);
   const columns = `56px repeat(${days.length}, minmax(0, 1fr))`;
@@ -89,10 +91,10 @@ export function TimeGrid({
                 <DeadlineMarker key={task.id} task={task} />
               ))}
               {events.map((event) => {
-                const color = eventColor(event.summary);
+                const color = eventColor(event);
                 return (
                   <span
-                    key={event.id}
+                    key={`${event.calendar_id}:${event.id}`}
                     className={`cal-allday-event ${color ? "has-color" : ""}`}
                     style={colorStyle(color)}
                     title={event.summary}
@@ -106,7 +108,7 @@ export function TimeGrid({
         })}
       </div>
 
-      <div className="cal-grid__body" style={{ gridTemplateColumns: columns }}>
+      <div className="cal-grid__body" ref={bodyRef} style={{ gridTemplateColumns: columns }}>
         <div className="cal-grid__hours">
           {hours.map((hour) => (
             <div key={hour} className="cal-grid__hour" style={{ height: SLOT_HEIGHT * 2 }}>
@@ -124,7 +126,7 @@ export function TimeGrid({
             nowMinutes={isSameDay(day, now) ? nowMinutes : null}
             preview={preview}
             selectedTaskId={selectedTaskId}
-            popoverSide={days.length > 1 && index >= days.length - 2 ? "left" : "right"}
+            popoverSide={days.length === 1 ? "inside" : index >= days.length - 2 ? "left" : "right"}
             onSelect={onSelect}
           />
         ))}

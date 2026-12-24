@@ -11,7 +11,7 @@ export function CalendarColorsProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CalendarColors>(() => {
     const byCategory = new Map(categories?.map((c) => [c.id, c.color]) ?? []);
     return {
-      eventColor: (title) => matchRule(title, rules ?? []),
+      eventColor: (event) => matchRule(event.summary, rules ?? []) ?? event.color,
       taskColor: (task) => (task.category_id != null ? byCategory.get(task.category_id) ?? null : null),
     };
   }, [rules, categories]);

@@ -86,7 +86,7 @@ def test_google_not_connected_returns_no_events(client):
     data = client.get("/api/agenda", params={"start": WEEK}).json()
 
     assert data["events"] == []
-    assert data["google"] == {"connected": False, "needs_reauth": False, "error": False}
+    assert data["google"] == {"connected": False, "needs_reauth": False, "error": False, "failed_calendars": []}
 
 
 def _connect_google(session):
@@ -105,17 +105,17 @@ def test_mirrored_deadline_events_are_not_shown_twice(client, session, project, 
     monkeypatch.setattr(
         calendar_service,
         "list_events",
-        lambda s, start, end: [
+        lambda s, start, end: calendar_service.EventsRead([
             {"id": "mirror", "summary": "entrega", "start": "2026-10-22T10:00:00+02:00", "end": "2026-10-22T11:00:00+02:00", "all_day": False},
             {"id": "meet", "summary": "Reunion", "start": "2026-10-22T12:00:00+02:00", "end": "2026-10-22T13:00:00+02:00", "all_day": False},
             {"id": "fiesta", "summary": "Festivo", "start": "2026-10-23", "end": "2026-10-24", "all_day": True},
-        ],
+        ]),
     )
 
     data = client.get("/api/agenda", params={"start": WEEK}).json()
 
     assert [e["id"] for e in data["events"]] == ["meet", "fiesta"]
-    assert data["google"] == {"connected": True, "needs_reauth": False, "error": False}
+    assert data["google"] == {"connected": True, "needs_reauth": False, "error": False, "failed_calendars": []}
     assert _names(data["deadlines"]) == ["entrega"]
 
 
@@ -128,39 +128,4 @@ def test_google_read_failure_is_reported_as_error(client, session, monkeypatch):
     data = client.get("/api/agenda", params={"start": WEEK}).json()
 
     assert data["events"] == []
-    assert data["google"] == {"connected": True, "needs_reauth": False, "error": True}
-
-
-def test_unplanned_excludes_planned_completed_and_archived(client, session, project):
-    _add(session, project_id=project.id, name="pendiente")
-    _add(session, project_id=project.id, name="planificada", planned_start=datetime(2026, 10, 20, 9), planned_minutes=60)
-    _add(session, project_id=project.id, name="hecha", status=TaskStatus.terminado)
-    _add(session, project_id=project.id, name="archivada", is_archived=True)
-    _add(session, project_id=None, name="suelta")
-
-    data = client.get("/api/agenda/unplanned").json()
-
-    assert _names(data) == ["pendiente", "suelta"]
-
-
-def test_unplanned_is_sorted_by_deadline_then_priority(client, session, project):
-    _add(session, project_id=project.id, name="sin fecha alta", priority="Alta")
-    _add(session, project_id=project.id, name="tarde", due_date=date(2026, 11, 1))
-    _add(session, project_id=project.id, name="pronto baja", due_date=date(2026, 10, 21), priority="Baja")
-    _add(session, project_id=project.id, name="pronto alta", due_date=date(2026, 10, 21), priority="Alta")
-
-    data = client.get("/api/agenda/unplanned").json()
-
-    assert [t["name"] for t in data] == ["pronto alta", "pronto baja", "tarde", "sin fecha alta"]
-
-
-def test_unplanned_can_filter_by_project(client, session, project):
-    other = Project(category_id=project.category_id, name="Otro")
-    session.add(other)
-    session.commit()
-    _add(session, project_id=project.id, name="mia")
-    _add(session, project_id=other.id, name="otra")
-
-    data = client.get("/api/agenda/unplanned", params={"project_id": project.id}).json()
-
-    assert _names(data) == ["mia"]
+    assert data["google"] == {"connected": True, "needs_reauth": False, "error": True, "failed_calendars": []}

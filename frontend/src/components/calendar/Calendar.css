@@ -16,7 +16,7 @@
 .cal-grid__head {
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: 70; /* por encima de los bloques al frente y de su panel */
   background: var(--color-paper-raised);
   border-bottom: 1px solid var(--color-rule);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
@@ -128,11 +128,17 @@
 .cal-item-slot {
   position: absolute;
   padding: 1px 2px;
-  z-index: 1;
+}
+
+/* Con una pausa minima: cruzar el dia con el raton no hace saltar los bloques. */
+.cal-item-slot.is-front {
+  z-index: 50;
+  transition: z-index 0s 0.15s;
 }
 
 .cal-item-slot.is-selected {
-  z-index: 4;
+  z-index: 60;
+  transition: none;
 }
 
 .cal-now {
@@ -141,7 +147,7 @@
   right: 0;
   height: 2px;
   background: var(--color-rust);
-  z-index: 2;
+  z-index: 55;
   pointer-events: none;
 }
 
@@ -164,7 +170,7 @@
   background: color-mix(in srgb, var(--color-petrol-soft) 70%, transparent);
   border-radius: var(--radius-card);
   pointer-events: none;
-  z-index: 1;
+  z-index: 52;
 }
 
 /* ---- Evento de Google (solo lectura) ---- */
@@ -174,7 +180,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 3px 6px;
+  padding: 3px 4px;
   background: var(--color-paper-sunken);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
@@ -183,21 +189,64 @@
   line-height: 1.3;
 }
 
+/* El texto se queda en la parte que no tapa lo que hay encima (--label-width) y
+   usa las lineas que caben en su alto (--name-lines). */
+.cal-event__label,
+.cal-block__label {
+  max-width: calc(var(--label-width, 100%) - 2px);
+  container-type: inline-size;
+}
+
+.cal-event__meta {
+  display: block;
+}
+
+.cal-event__name,
+.cal-block__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines, 1);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 .cal-event__name {
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .cal-event__meta {
   font-family: var(--font-display);
   font-size: 10.5px;
   color: var(--color-ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.cal-event.is-compact {
-  padding-block: 1px;
+.cal-event.is-compact,
+.cal-block.is-compact {
+  padding-block: 0;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+/* Al ir unos encima de otros, cada uno se separa del de debajo. */
+.cal-item-slot > .cal-event,
+.cal-item-slot > .cal-block {
+  box-shadow: 0 0 0 1.5px var(--color-paper-raised);
+}
+
+.cal-item-slot.is-front > .cal-event,
+.cal-item-slot.is-front > .cal-block {
+  box-shadow: 0 0 0 1.5px var(--color-paper-raised), var(--shadow-card-lift);
+}
+
+.cal-event:focus-visible,
+.cal-block:focus-visible {
+  outline: 2px solid var(--color-petrol);
+  outline-offset: 1px;
 }
 
 /* Evento con color por regla de palabra (--cal-color). */
@@ -216,11 +265,8 @@
 
 .cal-block {
   height: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
   overflow: hidden;
-  padding: 3px 6px;
+  padding: 3px 4px;
   /* --cal-color = color del bloque (categoria) de la tarea; petroleo si no tiene. */
   background: color-mix(in srgb, var(--cal-color, var(--color-petrol)) 18%, var(--color-paper-raised));
   border: 1px solid color-mix(in srgb, var(--cal-color, var(--color-petrol)) 40%, transparent);
@@ -233,8 +279,38 @@
   touch-action: none;
 }
 
-.cal-block:hover {
-  box-shadow: var(--shadow-card);
+.cal-block__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+/* En una franja estrecha (vista Semana con solapes) manda el nombre: la hora se
+   ve en la rejilla, y se completa desde el panel o al traerla al frente. */
+@container (max-width: 72px) {
+  .cal-block__label .cal-block__check {
+    display: none;
+  }
+}
+
+@container (max-width: 46px) {
+  .cal-event__meta,
+  .cal-block__meta {
+    display: none;
+  }
+
+  .cal-event__name,
+  .cal-block__name {
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: -0.02em;
+    -webkit-line-clamp: calc(var(--name-lines, 1) + 1);
+  }
+
+  .is-compact .cal-event__name,
+  .is-compact .cal-block__name {
+    -webkit-line-clamp: var(--name-lines, 1);
+  }
 }
 
 .cal-item-slot.is-selected .cal-block {
@@ -254,9 +330,9 @@
   text-decoration: line-through;
 }
 
-.cal-block.is-compact {
-  align-items: center;
-  padding-block: 1px;
+.cal-block.is-compact .cal-block__check {
+  width: 12px;
+  height: 12px;
 }
 
 .cal-block__check {
@@ -283,13 +359,11 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
 }
 
 .cal-block__name {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .cal-block__meta {
@@ -303,18 +377,61 @@
 .cal-block--overlay {
   height: auto;
   min-width: 140px;
-  flex-direction: column;
   box-shadow: var(--shadow-card-lift);
   cursor: grabbing;
 }
 
 .cal-overlay-time {
-  display: inline-block;
-  margin-top: 4px;
+  display: block;
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-petrol);
+}
+
+/* ---- Estirar ---- */
+
+.cal-resize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 8px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.cal-resize::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 2px;
+  background: var(--color-ink-soft);
+  opacity: 0;
+}
+
+.cal-item-slot:hover .cal-resize::after,
+.cal-resize:active::after {
+  opacity: 0.7;
+}
+
+.cal-resize__label {
+  position: absolute;
+  top: 10px;
+  left: 2px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--color-petrol);
+  color: var(--color-paper-raised);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* ---- Franja de todo el dia ---- */
@@ -383,7 +500,8 @@
 .cal-popover {
   position: absolute;
   top: 0;
-  width: 240px;
+  width: 268px;
+  scroll-margin: var(--space-3);
   z-index: 5;
   padding: var(--space-3);
   background: var(--color-paper-raised);
@@ -400,6 +518,11 @@
 
 .cal-popover--left {
   right: calc(100% + 6px);
+}
+
+/* Vista Dia: la columna ocupa todo el ancho, asi que va dentro. */
+.cal-popover--inside {
+  right: var(--space-2);
 }
 
 .cal-popover__title {
@@ -445,21 +568,38 @@
   color: var(--color-paper-raised);
 }
 
-.cal-popover__custom {
+.cal-popover__times {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.cal-popover__time {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: var(--space-2);
-  font-size: 12px;
   color: var(--color-ink-soft);
 }
 
-.cal-popover__custom input {
-  width: 72px;
-  padding: 3px 6px;
+.cal-popover__time input {
+  padding: 3px 4px;
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
   background: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+/* El desplegable de horas del navegador no aporta aqui y se come el ancho. */
+.cal-popover__time input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.cal-popover__error {
+  margin-top: var(--space-2);
+  color: var(--color-danger);
+  font-size: 12px;
 }
 
 .cal-popover__actions {
@@ -495,99 +635,39 @@
   background: color-mix(in srgb, var(--color-petrol-soft) 60%, var(--color-paper-sunken));
 }
 
-.cal-tray__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+.cal-tray .pending-panel {
+  min-height: 0;
 }
 
-.cal-tray__title {
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.cal-tray .pending-panel__header,
+.cal-tray .pending-panel__filters {
+  margin-bottom: var(--space-2);
 }
 
-.cal-tray__count {
-  font-family: var(--font-display);
-  font-size: 12px;
-  color: var(--color-ink-soft);
-}
-
-.cal-tray__filter {
-  padding: 5px 6px;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-paper-raised);
-  font-size: 13px;
-}
-
-.cal-tray__hint,
-.cal-tray__empty {
-  font-size: 12px;
-  color: var(--color-ink-faint);
-}
-
-.cal-tray__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.cal-tray .pending-panel__scroll {
   overflow-y: auto;
+  min-height: 0;
 }
 
-.cal-tray-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+.cal-tray-row {
   cursor: grab;
   touch-action: none;
+  user-select: none;
+  border-left: 3px solid var(--cal-color, var(--color-rule));
 }
 
-.cal-tray-card:hover {
-  border-color: var(--color-ink-faint);
-}
-
-.cal-tray-card.has-color {
-  border-left: 3px solid var(--cal-color);
-}
-
-.cal-tray-card.is-dragging {
+.cal-tray-row.is-dragging {
   opacity: 0.35;
 }
 
-.cal-tray-card--overlay {
-  width: 230px;
+/* Lo que se ve al arrastrar desde la lista. */
+.cal-tray-card {
+  max-width: 230px;
+  padding: var(--space-2);
+  background: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-left: 3px solid var(--cal-color, var(--color-petrol));
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card-lift);
   cursor: grabbing;
-}
-
-.cal-tray-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.cal-tray-card__deadline {
-  font-family: var(--font-display);
-  font-size: 10.5px;
-  color: var(--color-rust);
-}
-
-.cal-tray-card__name {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.cal-tray-card__project {
-  font-size: 11.5px;
-  color: var(--color-ink-soft);
 }

@@ -1,9 +1,11 @@
+from datetime import date, datetime
+
 from fastapi import APIRouter
 from sqlalchemy import or_
 from sqlmodel import select
 
 from app.deps import SessionDep, TaskDep
-from app.models import Project, Task
+from app.models import Project, Task, TaskStatus
 from app.schemas import (
     PendingResponse,
     TaskCreate,
@@ -157,6 +159,7 @@ def update_task_planning(task: TaskDep, body: TaskPlanningUpdate, session: Sessi
     criterio que due_date para campos omitidos frente a null.
     """
     sent = body.model_fields_set
+    was_planned_for_today = _is_today(task.planned_start)
     if "planned_start" in sent:
         task.planned_start = body.planned_start
     if "planned_minutes" in sent:
@@ -169,10 +172,19 @@ def update_task_planning(task: TaskDep, body: TaskPlanningUpdate, session: Sessi
 
     if "planned_start" in sent and task.planned_start is not None:
         mark_day_organized(session)
+    # Planificar para hoy es elegirla para Hoy. Moverla dentro del dia no: si se
+    # quito de Hoy a proposito, no vuelve.
+    if _is_today(task.planned_start) and not was_planned_for_today and task.status != TaskStatus.terminado:
+        task.in_today = True
+        task.postponed = False
     session.add(task)
     session.commit()
     session.refresh(task)
     return _to_read(task)
+
+
+def _is_today(moment: datetime | None) -> bool:
+    return moment is not None and moment.date() == date.today()
 
 
 @router.patch("/{task_id}/in_today", response_model=TaskRead)

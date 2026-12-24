@@ -3,7 +3,7 @@
 Junta tres cosas para un rango de dias:
 - bloques planificados (planned_start), solo en la app;
 - marcadores de entrega (due_date);
-- eventos de Google Calendar, de solo lectura.
+- eventos de los calendarios de Google elegidos, de solo lectura.
 
 Mismos filtros que el resto de vistas: tarea no archivada y proyecto no
 archivado (o tarea suelta). Las tareas terminadas se siguen mostrando (tachadas
@@ -16,13 +16,12 @@ from fastapi import APIRouter, Query
 from sqlmodel import or_, select
 
 from app.deps import SessionDep
-from app.models import GoogleToken, Project, Task, TaskPriority, TaskStatus
-from app.schemas import AgendaEvent, AgendaGoogleStatus, AgendaResponse, TaskRead
+from app.models import GoogleToken, Project, Task
+from app.schemas import AgendaEvent, AgendaGoogleStatus, AgendaResponse, PlaceableResponse, TaskRead
 from app.services import calendar_service
+from app.services.pending_service import get_placeable
 
 router = APIRouter(prefix="/api/agenda", tags=["agenda"])
-
-_PRIORITY_RANK = {TaskPriority.alta: 0, TaskPriority.media: 1, TaskPriority.baja: 2}
 
 
 def _to_read(task: Task) -> TaskRead:
@@ -81,9 +80,9 @@ def _google_events(session: SessionDep, start: date, end: date) -> dict:
     if token is None or not token.connected:
         return {"events": [], "google": AgendaGoogleStatus(connected=False)}
 
-    raw = calendar_service.list_events(session, start, end)
+    read = calendar_service.list_events(session, start, end)
     session.refresh(token)  # list_events puede haber marcado needs_reauth
-    if raw is None:
+    if read is None:
         return {
             "events": [],
             "google": AgendaGoogleStatus(
@@ -96,19 +95,11 @@ def _google_events(session: SessionDep, start: date, end: date) -> dict:
     # Los eventos espejo de entregas ya salen como marcador de entrega: no
     # mostrarlos dos veces.
     mirrored = set(session.exec(select(Task.google_event_id).where(Task.google_event_id != None)).all())  # noqa: E711
-    events = [AgendaEvent(**e) for e in raw if e["id"] and e["id"] not in mirrored]
-    return {"events": events, "google": AgendaGoogleStatus(connected=True)}
+    events = [AgendaEvent(**e) for e in read.events if e["id"] and e["id"] not in mirrored]
+    return {"events": events, "google": AgendaGoogleStatus(connected=True, failed_calendars=read.failed)}
 
 
-@router.get("/unplanned", response_model=list[TaskRead])
-def get_unplanned(session: SessionDep, project_id: int | None = None):
-    """Bandeja de tareas sin planificar, origen del arrastre al calendario."""
-    query = _visible_tasks().where(Task.planned_start == None, Task.status != TaskStatus.terminado)  # noqa: E711
-    if project_id is not None:
-        query = query.where(Task.project_id == project_id)
-    tasks = session.exec(query).all()
-    tasks = sorted(
-        tasks,
-        key=lambda t: (t.due_date is None, t.due_date or date.max, _PRIORITY_RANK[t.priority], t.created_at),
-    )
-    return [_to_read(t) for t in tasks]
+@router.get("/placeable", response_model=PlaceableResponse)
+def list_placeable(session: SessionDep):
+    """Lista de tareas por colocar, origen del arrastre al calendario."""
+    return {group: [_to_read(t) for t in tasks] for group, tasks in get_placeable(session).items()}

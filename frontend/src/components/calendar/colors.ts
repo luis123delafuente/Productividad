@@ -1,9 +1,10 @@
 import { createContext, useContext, type CSSProperties } from "react";
-import type { Task } from "../../api/types";
+import type { AgendaEvent, Task } from "../../api/types";
 
 export interface CalendarColors {
-  /** Color de un evento de Google segun las reglas por palabra, o null. */
-  eventColor: (title: string) => string | null;
+  /** Color de un evento de Google: el de su regla por palabra o, si no hay, el
+   * de su calendario; o null. */
+  eventColor: (event: AgendaEvent) => string | null;
   /** Color del bloque (categoria) de una tarea, o null. */
   taskColor: (task: Task) => string | null;
 }

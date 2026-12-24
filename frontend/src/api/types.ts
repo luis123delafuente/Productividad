@@ -84,12 +84,31 @@ export interface PendingResponse {
   mas_adelante: Task[];
 }
 
+/** Tareas por colocar en el calendario, ya ordenadas por el backend. */
+export interface PlaceableResponse extends PendingResponse {
+  hoy: Task[];
+}
+
 export type KanbanColumns = Record<TaskStatus, Task[]>;
 
 export interface CalendarStatus {
   connected: boolean;
   needs_reauth: boolean;
   google_account_email: string | null;
+}
+
+export interface GoogleCalendar {
+  id: string;
+  name: string;
+  visible: boolean;
+  color: string | null;
+}
+
+export interface GoogleCalendars {
+  /** Falta el permiso de listar calendarios: hay que volver a conectar. */
+  needs_permission: boolean;
+  error: boolean;
+  calendars: GoogleCalendar[];
 }
 
 /** Regla de color: los eventos de Google cuyo titulo contiene `keyword` se
@@ -108,6 +127,10 @@ export interface AgendaEvent {
   start: string;
   end: string | null;
   all_day: boolean;
+  calendar_id: string;
+  calendar_name: string;
+  /** Color del calendario elegido en Ajustes; null = gris. */
+  color: string | null;
 }
 
 export interface AgendaGoogleStatus {
@@ -115,6 +138,8 @@ export interface AgendaGoogleStatus {
   needs_reauth: boolean;
   /** Conectado, pero la lectura de eventos fallo. */
   error: boolean;
+  /** Calendarios que no se pudieron leer; los demas si. */
+  failed_calendars: string[];
 }
 
 export interface Agenda {
