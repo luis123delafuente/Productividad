@@ -11,6 +11,23 @@
   margin-bottom: var(--space-3);
 }
 
+.today-header__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.today-header__urgent {
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: var(--color-rust);
+}
+
+.today-empty__pick {
+  margin-top: var(--space-3);
+}
+
 .today-organized {
   font-family: var(--font-display);
   font-size: 11px;
@@ -20,7 +37,7 @@
 /* Con ancho suficiente, lo elegido y las pendientes van lado a lado y las
    pendientes se desplazan por su cuenta, sin perder de vista el día. */
 @media (min-width: 1100px) {
-  .today-layout {
+  .today-layout.is-split {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     align-items: start;
   }

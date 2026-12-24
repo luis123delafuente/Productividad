@@ -68,6 +68,9 @@ En ventanas estrechas, Pendientes va debajo de las elegidas.
 - [x] CA12: Si falla una acción, la tarea vuelve a su sitio y se muestra un aviso. — navegador, con el backend de prueba
   parado.
 
+- [x] CA19: Pendientes se pliega y se despliega con un botón, y la app recuerda cómo quedó. Plegada, Hoy ocupa todo el
+  ancho y el botón enseña cuántas pendientes y urgentes hay. `/` la despliega y busca. — navegador.
+
 ### Claude (MCP)
 - [x] CA13: Quitar de Hoy una tarea suelta pasa a ser un cambio directo, y ningún texto del MCP ni del README dice que la
   borra. — tests del MCP con los dos Python.
@@ -118,6 +121,8 @@ aparte, porque organizar el día seguiría repartido entre dos pantallas. No hay
 - 2026-12-24: quitar de Hoy una tarea suelta la devuelve a Pendientes; ya no la borra (CA3, CA13).
 - 2026-12-24: "Más adelante" usa una marca propia de posponer, no la prioridad Baja, para separar "poco importante" de
   "ahora no" (CA1, CA9, CA16-CA18).
+- 2026-12-24: tras ver la demo, Pendientes pasa a ser plegable: siempre a la vista mete demasiado ruido cuando el día ya
+  está elegido (CA19).
 
 ## Abierto
 

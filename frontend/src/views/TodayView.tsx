@@ -1,15 +1,45 @@
+import { useEffect, useState } from "react";
 import { DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { usePending } from "../hooks/usePending";
 import { useReorderToday, useToday } from "../hooks/useToday";
+import { isTyping } from "../lib/keyboard";
 import { TaskCard } from "../components/TaskCard";
 import { PendingPanel } from "../components/PendingPanel";
 import { TodayQuickAddForm } from "../components/TodayQuickAddForm";
 import "./TodayView.css";
 
+const PANEL_KEY = "hoy.pendientes";
+
 export function TodayView() {
   const { data, isLoading } = useToday();
   const reorderToday = useReorderToday();
+  const { data: pending } = usePending();
+  // Desplegadas para elegir el día y plegadas para centrarse en él; se recuerda la última elección.
+  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem(PANEL_KEY) !== "plegado");
+  const [focusSearch, setFocusSearch] = useState(false);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+
+  function togglePanel(open: boolean, focus = false) {
+    localStorage.setItem(PANEL_KEY, open ? "desplegado" : "plegado");
+    setFocusSearch(focus);
+    setPanelOpen(open);
+  }
+
+  // Con las pendientes plegadas, "/" las despliega y empieza a buscar.
+  useEffect(() => {
+    if (panelOpen) return;
+    function handleSlash(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+      e.preventDefault();
+      togglePanel(true, true);
+    }
+    window.addEventListener("keydown", handleSlash);
+    return () => window.removeEventListener("keydown", handleSlash);
+  }, [panelOpen]);
+
+  const urgentCount = pending?.urgentes.length ?? 0;
+  const pendingCount = pending ? urgentCount + pending.pendientes.length + pending.mas_adelante.length : null;
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -28,14 +58,30 @@ export function TodayView() {
           <h1 className="main__title">Hoy</h1>
           <p className="main__subtitle">Lo que tú decides que importa hoy. Nada más.</p>
         </div>
-        {data && (
-          <p className="today-organized" title="Días en los que has elegido, ordenado o planificado algo">
-            Días organizados: {data.organized_days} de los últimos 10 laborables
-          </p>
-        )}
+        <div className="today-header__side">
+          {data && (
+            <p className="today-organized" title="Días en los que has elegido, ordenado o planificado algo">
+              Días organizados: {data.organized_days} de los últimos 10 laborables
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn"
+            aria-expanded={panelOpen}
+            aria-controls="pendientes"
+            onClick={() => togglePanel(!panelOpen)}
+          >
+            {panelOpen ? "Plegar pendientes" : `Pendientes${pendingCount === null ? "" : ` · ${pendingCount}`}`}
+            {!panelOpen && urgentCount > 0 && (
+              <span className="today-header__urgent">
+                {urgentCount} {urgentCount === 1 ? "urgente" : "urgentes"}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
-      <div className="today-layout">
+      <div className={`today-layout ${panelOpen ? "is-split" : ""}`}>
         <div className="today-layout__selected">
           <div className="today-layout__quick-add">
             <TodayQuickAddForm />
@@ -47,6 +93,11 @@ export function TodayView() {
             <div className="empty-state">
               <p className="empty-state__title">Todavía no has elegido nada para hoy</p>
               <p>Elige de tus pendientes o añade una tarea rápida arriba.</p>
+              {!panelOpen && (
+                <button type="button" className="btn btn--primary today-empty__pick" onClick={() => togglePanel(true)}>
+                  Elegir tareas
+                </button>
+              )}
             </div>
           )}
 
@@ -62,7 +113,7 @@ export function TodayView() {
             </DndContext>
           )}
         </div>
-        <PendingPanel />
+        {panelOpen && <PendingPanel focusSearch={focusSearch} />}
       </div>
     </div>
   );

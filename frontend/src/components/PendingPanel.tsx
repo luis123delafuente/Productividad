@@ -4,6 +4,7 @@ import type { Task, TaskPriority } from "../api/types";
 import { useCategories } from "../hooks/useCategories";
 import { usePending, usePendingActions, type PendingAction } from "../hooks/usePending";
 import { formatDayMonth, parseDateTime, parseISODate, toISODate } from "../lib/dates";
+import { isTyping } from "../lib/keyboard";
 import { PriorityBadge } from "./PriorityBadge";
 import "./PendingPanel.css";
 
@@ -31,10 +32,6 @@ function dueLabel(task: Task): string | null {
   if (days === 0) return "vence hoy";
   if (days === 1) return "vence mañana";
   return `vence el ${formatDayMonth(due)}`;
-}
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable]") !== null;
 }
 
 function PendingRow({
@@ -106,7 +103,8 @@ function PendingRow({
   );
 }
 
-export function PendingPanel() {
+/** `focusSearch`: al abrirse con "/", empezar escribiendo en la búsqueda. */
+export function PendingPanel({ focusSearch }: { focusSearch: boolean }) {
   const { data, isLoading, isError } = usePending();
   const { data: categories } = useCategories();
   const { hidden, notice, clearNotice, run } = usePendingActions();
@@ -218,7 +216,7 @@ export function PendingPanel() {
   }
 
   return (
-    <section className="pending-panel" aria-label="Pendientes">
+    <section id="pendientes" className="pending-panel" aria-label="Pendientes">
       <div className="pending-panel__header">
         <h2 className="pending-panel__title">Pendientes</h2>
         <span className="pending-panel__count">{total}</span>
@@ -229,6 +227,7 @@ export function PendingPanel() {
         <input
           ref={searchRef}
           type="search"
+          autoFocus={focusSearch}
           className="pending-panel__search"
           placeholder="Buscar por tarea o proyecto"
           aria-label="Buscar en las pendientes"
