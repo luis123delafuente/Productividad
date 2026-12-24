@@ -65,7 +65,9 @@ Spec aprobada: `.harness/specs/pendientes-en-hoy.md`. Programada y probada el 20
 - Mostrar en Hoy la línea de horas del día, con las reuniones y las tareas elegidas, que se arrastran a su hueco. Luis
   la quiere desde el principio, sin pasar antes por una lista simple de reuniones (2026-12-24).
 - Rehacer cómo se planifica en el calendario actual, que funciona pero a Luis no le resulta práctico (2026-12-24):
-  - **Meter tareas**: ahora se arrastran desde una lista larga con filtro por proyecto. Quiere algo más visual y sencillo.
+  - **Encontrar las tareas**: arrastrar le va bien; lo que le cuesta es buscarlas en la lista "Sin planificar". Propuesta:
+    sustituirla por la misma lista de Pendientes de la fase 1 (búsqueda, filtros, urgentes arriba, "Más adelante"
+    plegado), con las elegidas para Hoy las primeras, y arrastrar desde ahí al hueco.
   - **Hora exacta**: no puede poner las 9:15. El arrastre ajusta a 30 minutos (`SLOT_MINUTES` en `layout.ts`) y el panel
     de la tarea (`BlockPopover.tsx`) cambia la duración, pero no la hora.
   - **Duración**: ajustarla es incómodo. Solo se puede con botones de 30, 60, 90 y 120 minutos o escribiendo los minutos
