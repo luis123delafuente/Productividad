@@ -1,12 +1,14 @@
 .task-card {
+  position: relative;
   display: flex;
-  gap: var(--space-2);
+  align-items: flex-start;
+  gap: var(--space-3);
   background: var(--color-paper-raised);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  padding: var(--space-3);
-  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) 18px;
+  margin-bottom: var(--space-2);
   cursor: pointer;
 }
 
@@ -25,8 +27,14 @@
   color: var(--color-ink-faint);
   cursor: grab;
   touch-action: none;
-  padding-top: 2px;
   user-select: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  display: grid;
+  place-items: center;
 }
 
 .task-card__drag-handle:active {
@@ -34,31 +42,36 @@
 }
 
 .task-card__checkbox {
-  margin-top: 2px;
-  width: 16px;
-  height: 16px;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
   flex-shrink: 0;
-  accent-color: var(--color-petrol);
+  border: 1.5px solid var(--color-ink-faint);
+  border-radius: 50%;
+  background: transparent;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .task-card--checklist {
-  align-items: flex-start;
+  padding: 14px var(--space-4) 14px 22px;
 }
 
 .task-card__project-tag {
-  font-family: var(--font-display);
-  font-size: 10.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
   color: var(--color-ink-soft);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  padding: 1px 8px;
   text-decoration: none;
 }
 
 .task-card__project-tag:hover {
   color: var(--color-petrol);
-  border-color: var(--color-petrol);
+  text-decoration: underline;
 }
 
 .task-card__body {
@@ -66,16 +79,10 @@
   min-width: 0;
 }
 
-.task-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-2);
-}
 
 .task-card__warning {
+  font-size: 12px;
   color: var(--color-brass);
-  font-size: 13px;
 }
 
 .task-card__name {
@@ -85,10 +92,12 @@
   background: none;
   border: none;
   padding: 0;
+  margin-bottom: 5px;
   font-size: 14px;
   font-weight: 500;
+  line-height: 20px;
   color: var(--color-ink);
-  margin-bottom: var(--space-2);
+  overflow-wrap: anywhere;
 }
 
 .task-card__name:hover {
@@ -103,19 +112,19 @@
 .task-card__meta {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 2px var(--space-3);
   flex-wrap: wrap;
 }
 
 .task-card__due {
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--color-ink-soft);
 }
 
 .task-card__planned {
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--color-petrol);
   text-decoration: none;
 }
@@ -125,32 +134,109 @@
 }
 
 .task-card__progress {
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--color-ink-faint);
 }
 
 .task-card__today-toggle {
-  margin-left: auto;
+  flex-shrink: 0;
   background: transparent;
-  border: 1px solid var(--color-rule);
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  font-size: 10.5px;
-  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 8px;
   color: var(--color-ink-soft);
 }
 
 .task-card__today-toggle.is-active {
-  background: var(--color-petrol-soft);
-  border-color: var(--color-petrol);
-  color: var(--color-petrol);
+  background: var(--color-sun-soft);
+  color: var(--color-sun-ink);
+  font-weight: 600;
 }
 
 .task-card__image-count {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--color-ink-faint);
+}
+
+.task-card:hover {
+  border-color: color-mix(in srgb, var(--color-ink-faint) 60%, var(--color-rule));
+}
+
+.task-card__checkbox:hover {
+  border-color: var(--color-petrol);
+}
+
+.task-card__checkbox:checked {
+  border-color: var(--color-petrol);
+  background: var(--color-petrol);
+}
+
+.task-card__checkbox:checked::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  margin-top: -3px;
+  border: solid var(--color-paper-raised);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+.task-card--checklist .task-card__name {
+  font-size: 15px;
+}
+
+.task-card.is-done {
+  background: transparent;
+  box-shadow: none;
+}
+
+.task-card__due.is-overdue {
+  color: var(--color-rust);
+  font-weight: 600;
+}
+
+.task-card__today-toggle:hover {
+  border-color: var(--color-rule);
+  color: var(--color-ink);
+}
+
+/* En la pantalla Hoy todas están en Hoy: el botón solo sirve para quitarlas. */
+.task-card--checklist .task-card__today-toggle.is-active {
+  background: none;
+  color: var(--color-ink-soft);
+  font-weight: 400;
+}
+
+/* Lo secundario aparece al pasar por encima o con el teclado. */
+@media (hover: hover) {
+  .task-card__today-toggle:not(.is-active),
+  .task-card--checklist .task-card__today-toggle {
+    position: absolute;
+    top: 11px;
+    right: var(--space-3);
+    border-color: var(--color-rule);
+    background: var(--color-paper-raised);
+  }
+
+  .task-card__drag-handle,
+  .task-card__today-toggle:not(.is-active),
+  .task-card--checklist .task-card__today-toggle {
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .task-card:hover .task-card__drag-handle,
+  .task-card:focus-within .task-card__drag-handle,
+  .task-card--overlay .task-card__drag-handle,
+  .task-card:hover .task-card__today-toggle,
+  .task-card:focus-within .task-card__today-toggle {
+    opacity: 1;
+  }
 }

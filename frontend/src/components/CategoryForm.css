@@ -8,7 +8,7 @@
 .category-form input {
   width: 100%;
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   padding: var(--space-2) var(--space-3);
   background: var(--color-paper-raised);
 }
@@ -21,4 +21,30 @@
 .category-form__actions {
   display: flex;
   gap: var(--space-2);
+}
+
+/* Va sobre el menú, que es oscuro siempre. */
+.category-form input {
+  border-color: transparent;
+  background: var(--side-active);
+  color: var(--side-ink);
+}
+
+.category-form input::placeholder,
+.category-form .btn--ghost {
+  color: var(--side-ink-soft);
+}
+
+.category-form .btn--ghost:hover {
+  background: var(--side-hover);
+}
+
+.category-form .btn--primary {
+  background: var(--side-ink);
+  border-color: var(--side-ink);
+  color: #0b2429;
+}
+
+.category-form__error {
+  color: #ffb4a6;
 }

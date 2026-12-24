@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ApiError } from "../api/client";
 import { useCreateCategory } from "../hooks/useCategories";
+import { PlusIcon } from "./icons";
 import "./CategoryForm.css";
 
 export function CategoryForm() {
@@ -36,7 +37,8 @@ export function CategoryForm() {
   if (!open) {
     return (
       <button className="sidebar__tab sidebar__tab--button" onClick={() => setOpen(true)}>
-        + Nuevo bloque
+        <PlusIcon />
+        Nuevo bloque
       </button>
     );
   }

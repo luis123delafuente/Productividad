@@ -31,7 +31,7 @@ export function ArchiveView() {
         <ul className="archive-view__list">
           {projects.map((project) => (
             <li key={project.id}>
-              <span className="stamp stamp--archived">Archivado</span>
+              <span className="stamp">Archivado</span>
               <Link to={`/proyecto/${project.id}`} className="archive-view__name">
                 {project.name}
               </Link>

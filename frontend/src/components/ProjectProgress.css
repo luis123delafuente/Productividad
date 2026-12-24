@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--color-ink-soft);
   white-space: nowrap;
 }
@@ -11,7 +11,7 @@
 .project-progress progress {
   flex: 1;
   min-width: 0;
-  height: 6px;
+  height: 8px;
   appearance: none;
   border: none;
   border-radius: var(--radius-pill);
@@ -24,11 +24,11 @@
 }
 
 .project-progress progress::-webkit-progress-value {
-  background: var(--color-petrol);
+  background: var(--block-color, var(--color-petrol));
 }
 
 .project-progress progress::-moz-progress-bar {
-  background: var(--color-petrol);
+  background: var(--block-color, var(--color-petrol));
 }
 
 .project-progress__line {
@@ -42,7 +42,7 @@
   padding: 0 6px;
   border: 1px solid var(--color-brass);
   border-radius: var(--radius-pill);
-  font-family: var(--font-display);
-  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--color-brass);
 }

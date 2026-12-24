@@ -4,29 +4,27 @@
   gap: var(--space-1);
   background: var(--color-paper-raised);
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  padding: 3px;
+  border-radius: var(--radius-control);
+  padding: 2px;
 }
 
 .sort-toggle__label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  padding: 0 var(--space-1) 0 var(--space-2);
+  font-size: 13px;
   color: var(--color-ink-faint);
-  font-family: var(--font-display);
-  padding: 0 var(--space-2);
 }
 
 .sort-toggle__option {
   border: none;
   background: transparent;
-  border-radius: var(--radius-pill);
-  padding: 5px 12px;
-  font-size: 12px;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 13px;
   color: var(--color-ink-soft);
 }
 
 .sort-toggle__option.is-active {
-  background: var(--color-petrol);
-  color: var(--color-paper-raised);
+  background: var(--color-petrol-soft);
+  color: var(--color-petrol-dark);
+  font-weight: 600;
 }

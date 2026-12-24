@@ -1,0 +1,43 @@
+.day-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.day-progress__bar {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.day-progress__bar span {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-paper-sunken);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+}
+
+.day-progress__bar span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-sun);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.day-progress__bar span.is-done::after {
+  transform: none;
+}
+
+.day-progress p {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

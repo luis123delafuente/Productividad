@@ -4,6 +4,7 @@ import { useArchiveCategory, useCategories, useDeleteCategory, useReopenCategory
 import { useCategoryProjects } from "../hooks/useProjects";
 import { ProjectProgress } from "../components/ProjectProgress";
 import { openSummary } from "../lib/projects";
+import { blockStyle } from "../lib/blockStyle";
 import { ProjectForm } from "../components/ProjectForm";
 import "./CategoryView.css";
 
@@ -27,8 +28,8 @@ export function CategoryView() {
   }
 
   return (
-    <div>
-      <div className="main__header">
+    <div style={blockStyle(category?.color)}>
+      <div className="main__header category-view__header">
         <div>
           <h1 className="main__title">{category?.name ?? "..."}</h1>
           <p className="main__subtitle">

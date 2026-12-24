@@ -37,10 +37,10 @@ function TaskDragPreview({ task }: { task: Task }) {
     <div className="task-card task-card--overlay">
       <div className="task-card__drag-handle">⠿</div>
       <div className="task-card__body">
-        <div className="task-card__top">
+        <span className="task-card__name">{task.name}</span>
+        <div className="task-card__meta">
           <PriorityBadge priority={task.priority} />
         </div>
-        <span className="task-card__name">{task.name}</span>
       </div>
     </div>
   );

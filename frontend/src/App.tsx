@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useCategories } from "./hooks/useCategories";
 import { useCheckArchive } from "./hooks/useArchive";
+import { blockStyle } from "./lib/blockStyle";
+import { ArchiveIcon, CalendarIcon, SettingsIcon, SunIcon } from "./components/icons";
 import { CategoryForm } from "./components/CategoryForm";
 import { QuickCapture } from "./components/QuickCapture";
 import { TaskDialog } from "./components/TaskDialog";
@@ -18,29 +20,37 @@ function Sidebar() {
       <div className="sidebar__brand">Productividad</div>
       <QuickCapture />
       <nav className="sidebar__nav">
-        <NavLink to="/" end className={({ isActive }) => `sidebar__tab ${isActive ? "active" : ""}`}>
+        <NavLink to="/" end className={({ isActive }) => `sidebar__tab sidebar__tab--today ${isActive ? "active" : ""}`}>
+          <SunIcon />
           Hoy
         </NavLink>
         <NavLink to="/calendario" className={({ isActive }) => `sidebar__tab ${isActive ? "active" : ""}`}>
+          <CalendarIcon />
           Calendario
         </NavLink>
+        <h2 className="sidebar__heading">Bloques</h2>
         {categories?.filter((category) => !category.is_archived).map((category) => (
           <NavLink
             key={category.id}
             to={`/categoria/${category.slug}`}
             className={({ isActive }) => `sidebar__tab ${isActive ? "active" : ""}`}
           >
-            {category.name}
+            <span className="block-dot" style={blockStyle(category.color)} aria-hidden />
+            <span className="sidebar__tab-name">{category.name}</span>
             <span className="sidebar__tab-count">{category.active_project_count}</span>
           </NavLink>
         ))}
         <CategoryForm />
+        <div className="sidebar__foot">
         <NavLink to="/archivo" className={({ isActive }) => `sidebar__tab ${isActive ? "active" : ""}`}>
+          <ArchiveIcon />
           Archivo
         </NavLink>
         <NavLink to="/ajustes" className={({ isActive }) => `sidebar__tab ${isActive ? "active" : ""}`}>
+          <SettingsIcon />
           Ajustes
         </NavLink>
+        </div>
       </nav>
     </aside>
   );

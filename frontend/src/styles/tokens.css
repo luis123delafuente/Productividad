@@ -1,41 +1,56 @@
 /*
-  Direccion visual: "fichero de archivo" — catalogo de fichas de biblioteca,
-  no un dashboard de admin generico. El motivo distintivo es el "sello" tipografico
-  rotado (usado en badges de prioridad, cabeceras de columna Kanban y en la marca
-  de archivado): un unico gesto repetido en vez de decoracion dispersa.
+  Dirección visual: el menú lateral lleva el petróleo del icono de la app; el color de cada bloque
+  acompaña a sus proyectos y tareas en todas las pantallas; y el amarillo sol significa siempre «hoy»
+  (el progreso del día, la fecha de hoy, la hora actual, lo elegido para Hoy) y nada más.
+
+  Cada color lleva sus dos valores: light-dark(claro, oscuro). data-theme en <html> fuerza uno.
 */
 
 :root {
-  /* Paleta: papel neutro + petroleo (acento principal) + tres tintas semanticas de prioridad */
-  --color-paper: #eae6da;
-  --color-paper-raised: #f6f3e9;
-  --color-paper-sunken: #ded9c9;
-  --color-ink: #23262b;
-  --color-ink-soft: #5c6058;
-  --color-ink-faint: #8a8d84;
-  --color-rule: #d3cdb9;
+  color-scheme: light dark;
 
-  --color-petrol: #2b5d64;
-  --color-petrol-dark: #1c3f44;
-  --color-petrol-soft: #dce8e7;
+  /* Superficies y texto */
+  --color-paper: light-dark(#f2f5f4, #12191c);
+  --color-paper-raised: light-dark(#ffffff, #1b2529);
+  --color-paper-sunken: light-dark(#e6ebea, #0c1214);
+  --color-ink: light-dark(#14262a, #e8efee);
+  --color-ink-soft: light-dark(#4a5d61, #a7b7b9);
+  --color-ink-faint: light-dark(#586a6e, #869799);
+  --color-rule: light-dark(#d5dddb, #2b393d);
 
-  --color-rust: #b0472e;
-  --color-rust-soft: #f1dfd7;
-  --color-brass: #a97f2e;
-  --color-brass-soft: #f0e6d2;
-  --color-moss: #556b4f;
-  --color-moss-soft: #e1e8da;
+  /* Petróleo: lo que se puede pulsar */
+  --color-petrol: light-dark(#14626d, #74c5ca);
+  --color-petrol-dark: light-dark(#0d474f, #9edbde);
+  --color-petrol-soft: light-dark(#d9ebeb, #1b383d);
 
-  --color-danger: #a5342b;
+  /* Sol: hoy. --color-sun-ink es el que vale para texto. */
+  --color-sun: light-dark(#eda61c, #f6bd4c);
+  --color-sun-soft: light-dark(#fdf0d0, #362d18);
+  --color-sun-ink: light-dark(#7a4f00, #f7ce7d);
 
-  --font-display: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --font-body: "IBM Plex Sans", "Inter", system-ui, -apple-system, sans-serif;
+  /* Avisos */
+  --color-rust: light-dark(#b2381f, #f2917a);
+  --color-rust-soft: light-dark(#fbe6e0, #3b221d);
+  --color-brass: light-dark(#7c5a10, #d8b770);
+  --color-danger: light-dark(#b3261e, #f28b82);
 
-  --radius-card: 3px;
+  /* Menú lateral: oscuro siempre */
+  --side-bg: light-dark(#11414a, #0b2429);
+  --side-ink: #e6f0ef;
+  --side-ink-soft: #a3c0c2;
+  --side-hover: rgb(255 255 255 / 0.07);
+  --side-active: rgb(255 255 255 / 0.13);
+
+  --font-display: "Bricolage Grotesque Variable", system-ui, -apple-system, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 10px;
+  --radius-control: 7px;
+  --radius-small: 4px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 1px 2px rgba(35, 38, 43, 0.08), 0 2px 8px rgba(35, 38, 43, 0.05);
-  --shadow-card-lift: 0 6px 16px rgba(35, 38, 43, 0.16);
+  --shadow-card: 0 1px 2px light-dark(rgb(20 38 42 / 0.07), rgb(0 0 0 / 0.25));
+  --shadow-card-lift: 0 10px 28px light-dark(rgb(20 38 42 / 0.18), rgb(0 0 0 / 0.5));
 
   --space-1: 4px;
   --space-2: 8px;
@@ -45,59 +60,19 @@
   --space-6: 32px;
   --space-7: 48px;
 
-  --sidebar-width: 232px;
+  --sidebar-width: 236px;
+  /* Alto de la barra de título en la app de Mac, donde la página llega hasta arriba (ver main.tsx). */
+  --titlebar: 0px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --color-paper: #1c1e22;
-  --color-paper-raised: #26292e;
-  --color-paper-sunken: #16181b;
-  --color-ink: #ece8dd;
-  --color-ink-soft: #b7b3a6;
-  --color-ink-faint: #7d7a70;
-  --color-rule: #3a3d3c;
-
-  --color-petrol: #7fb4ba;
-  --color-petrol-dark: #a9d3d7;
-  --color-petrol-soft: #26383a;
-
-  --color-rust: #d98164;
-  --color-rust-soft: #402823;
-  --color-brass: #d3ab5f;
-  --color-brass-soft: #3a3122;
-  --color-moss: #92ab89;
-  --color-moss-soft: #2a3226;
-
-  --color-danger: #d9776a;
-
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.24);
-  --shadow-card-lift: 0 6px 20px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-paper: #1c1e22;
-    --color-paper-raised: #26292e;
-    --color-paper-sunken: #16181b;
-    --color-ink: #ece8dd;
-    --color-ink-soft: #b7b3a6;
-    --color-ink-faint: #7d7a70;
-    --color-rule: #3a3d3c;
-
-    --color-petrol: #7fb4ba;
-    --color-petrol-dark: #a9d3d7;
-    --color-petrol-soft: #26383a;
-
-    --color-rust: #d98164;
-    --color-rust-soft: #402823;
-    --color-brass: #d3ab5f;
-    --color-brass-soft: #3a3122;
-    --color-moss: #92ab89;
-    --color-moss-soft: #2a3226;
-
-    --color-danger: #d9776a;
-
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.24);
-    --shadow-card-lift: 0 6px 20px rgba(0, 0, 0, 0.45);
-  }
+:root[data-app="mac"] {
+  --titlebar: 28px;
 }

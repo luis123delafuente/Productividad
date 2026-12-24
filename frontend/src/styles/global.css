@@ -16,7 +16,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -25,7 +25,7 @@ h2,
 h3 {
   font-family: var(--font-display);
   margin: 0;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -43,6 +43,22 @@ textarea {
 
 button {
   cursor: pointer;
+}
+
+::placeholder {
+  color: var(--color-ink-faint);
+  opacity: 1;
+}
+
+::selection {
+  background: var(--color-petrol-soft);
+  color: var(--color-ink);
+}
+
+input,
+select,
+textarea {
+  accent-color: var(--color-petrol);
 }
 
 a {
@@ -63,7 +79,7 @@ a {
   }
 }
 
-/* ---- Layout shell ---- */
+/* ---- Estructura ---- */
 
 .app-shell {
   display: flex;
@@ -71,132 +87,212 @@ a {
 }
 
 .sidebar {
+  position: sticky;
+  top: 0;
   width: var(--sidebar-width);
+  height: 100vh;
   flex-shrink: 0;
-  padding: var(--space-5) var(--space-3);
-  border-right: 1px solid var(--color-rule);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
+  padding: calc(var(--space-5) + var(--titlebar)) var(--space-3) var(--space-4);
+  background: var(--side-bg);
+  color: var(--side-ink);
+}
+
+.sidebar :focus-visible {
+  outline-color: var(--side-ink);
 }
 
 .sidebar__brand {
+  padding: 0 var(--space-3);
   font-family: var(--font-display);
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
-  padding: 0 var(--space-2);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .sidebar__nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
+}
+
+.sidebar__heading {
+  margin: var(--space-4) 0 var(--space-1);
+  padding: 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--side-ink-soft);
+}
+
+.sidebar__foot {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .sidebar__tab {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-3);
-  border-radius: var(--radius-card);
+  gap: 10px;
+  min-height: 34px;
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-control);
   text-decoration: none;
-  color: var(--color-ink);
+  color: var(--side-ink);
   font-size: 14px;
-  border-left: 3px solid transparent;
+  transition: background 0.12s ease;
+}
+
+.sidebar__tab > svg {
+  flex-shrink: 0;
+  color: var(--side-ink-soft);
+}
+
+.sidebar__tab .block-dot {
+  background: var(--block-color, var(--side-ink-soft));
+  margin: 0 4px;
 }
 
 .sidebar__tab:hover {
-  background: var(--color-paper-raised);
+  background: var(--side-hover);
 }
 
 .sidebar__tab.active {
-  background: var(--color-paper-raised);
-  border-left-color: var(--color-petrol);
+  background: var(--side-active);
   font-weight: 600;
 }
 
+.sidebar__tab.active > svg {
+  color: var(--side-ink);
+}
+
+.sidebar__tab--today.active > svg {
+  color: var(--color-sun);
+}
+
+.sidebar__tab-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sidebar__tab-count {
-  font-family: var(--font-display);
-  font-size: 11px;
-  color: var(--color-ink-faint);
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--side-ink-soft);
 }
 
 .sidebar__tab--button {
   width: 100%;
   background: none;
   border: none;
-  border-left: 3px solid transparent;
   text-align: left;
-  font-size: 14px;
-  font-family: var(--font-body);
-  color: var(--color-ink);
+  color: var(--side-ink-soft);
 }
 
 .main {
   flex: 1;
   min-width: 0;
-  padding: var(--space-6) var(--space-7);
+  padding: calc(var(--space-6) + var(--titlebar) / 2) var(--space-6) var(--space-7);
 }
 
 .main__header {
   margin-bottom: var(--space-5);
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
   flex-wrap: wrap;
 }
 
 .main__title {
-  font-size: 22px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .main__subtitle {
   color: var(--color-ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: var(--space-1);
 }
 
-/* ---- Signature: rotated stamp badge ---- */
+@media (max-width: 860px) {
+  :root {
+    --sidebar-width: 188px;
+  }
 
-.stamp {
+  .main {
+    padding-inline: var(--space-4);
+  }
+}
+
+/* ---- Color del bloque ---- */
+
+.block-dot {
+  flex-shrink: 0;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--block-color, var(--color-ink-faint));
+}
+
+/* ---- Prioridad y marcas ---- */
+
+.priority {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-family: var(--font-display);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
-  transform: rotate(-2deg);
+  gap: 5px;
+  font-size: 12px;
+  color: var(--color-ink-soft);
   white-space: nowrap;
 }
 
-.stamp--alta {
+.priority--alta {
   color: var(--color-rust);
-  background: var(--color-rust-soft);
+  font-weight: 600;
 }
 
-.stamp--media {
-  color: var(--color-brass);
-  background: var(--color-brass-soft);
+.priority rect {
+  fill: currentColor;
 }
 
-.stamp--baja {
-  color: var(--color-moss);
-  background: var(--color-moss-soft);
+.priority rect.is-off {
+  opacity: 0.28;
 }
 
-.stamp--archived {
-  color: var(--color-ink-soft);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stamp {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
   background: var(--color-paper-sunken);
-  transform: rotate(-3deg);
+  font-size: 12px;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
 }
 
 /* ---- Buttons ---- */
@@ -208,10 +304,12 @@ a {
   border: 1px solid var(--color-rule);
   background: var(--color-paper-raised);
   color: var(--color-ink);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-card);
+  min-height: 34px;
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-control);
   font-size: 13px;
   font-weight: 500;
+  transition: background 0.12s ease, border-color 0.12s ease;
 }
 
 .btn:hover {
@@ -222,6 +320,7 @@ a {
   background: var(--color-petrol);
   border-color: var(--color-petrol);
   color: var(--color-paper-raised);
+  font-weight: 600;
 }
 
 .btn--primary:hover {
@@ -235,7 +334,8 @@ a {
 }
 
 .btn--ghost:hover {
-  background: var(--color-paper-raised);
+  border-color: transparent;
+  background: var(--color-paper-sunken);
 }
 
 .btn--danger {
@@ -257,11 +357,9 @@ a {
 }
 
 .field label {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--color-ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-family: var(--font-display);
 }
 
 .field input,
@@ -269,15 +367,15 @@ a {
 .field textarea {
   border: 1px solid var(--color-rule);
   background: var(--color-paper-raised);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   padding: var(--space-2) var(--space-3);
 }
 
 /* ---- Empty state ---- */
 
 .empty-state {
-  border: 1px dashed var(--color-rule);
   border-radius: var(--radius-card);
+  background: var(--color-paper-sunken);
   padding: var(--space-6);
   text-align: center;
   color: var(--color-ink-soft);
@@ -285,17 +383,19 @@ a {
 
 .empty-state__title {
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--color-ink);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 /* Datos de una tarea que salen igual en las tarjetas y en las listas. */
 .task-code {
   margin-right: var(--space-2);
   font-family: var(--font-display);
-  font-size: 0.85em;
-  color: var(--color-ink-soft);
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--color-petrol);
 }
 
 .task-waiting,
@@ -308,14 +408,11 @@ a {
   overflow-wrap: anywhere;
 }
 
-/* Latón oscurecido: tal cual no llega al contraste mínimo en letra pequeña. */
 .task-waiting {
-  color: color-mix(in srgb, var(--color-brass) 60%, var(--color-ink));
+  color: var(--color-brass);
 }
 
 .task-milestone {
-  font-family: var(--font-display);
-  font-size: 10.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

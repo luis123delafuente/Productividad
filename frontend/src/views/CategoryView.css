@@ -13,20 +13,24 @@
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--space-4);
 }
 
 .project-card {
-  display: block;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 148px;
+  padding: calc(var(--space-4) + 5px) var(--space-4) var(--space-4);
   background: var(--color-paper-raised);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
-  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
   color: var(--color-ink);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow 0.12s ease, transform 0.12s ease;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .project-card:hover {
@@ -35,9 +39,12 @@
 }
 
 .project-card__name {
-  display: block;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  font-family: var(--font-display);
+  font-size: 18px;
   font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .project-card__client {
@@ -47,17 +54,15 @@
 
 .project-card .project-progress,
 .project-card > .project-progress__line {
-  margin-top: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
 }
 
-.suggestions-heading {
-  font-size: 13px;
-  color: var(--color-ink-soft);
-  margin-bottom: var(--space-2);
-}
-
-.suggestions-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+/* La pestaña de la carpeta, del color del bloque. */
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--block-color, var(--color-petrol));
 }

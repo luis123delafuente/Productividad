@@ -4,6 +4,8 @@ import type { SortMode, Task, TaskStatus } from "../api/types";
 import { TaskCard } from "./TaskCard";
 import "./KanbanColumn.css";
 
+const MARK: Record<TaskStatus, string> = { Pendiente: "", "En proceso": "is-half", Terminado: "is-full" };
+
 export function KanbanColumn({ status, tasks, sort }: { status: TaskStatus; tasks: Task[]; sort: SortMode }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   const reorderable = sort === "manual";
@@ -13,7 +15,10 @@ export function KanbanColumn({ status, tasks, sort }: { status: TaskStatus; task
   return (
     <div className={`kanban-column ${isOver ? "is-over" : ""}`} ref={setNodeRef}>
       <div className="kanban-column__header">
-        <span className="stamp">{status}</span>
+        <h2 className="kanban-column__title">
+          <span className={`status-mark ${MARK[status]}`} aria-hidden />
+          {status}
+        </h2>
         <span className="kanban-column__count">{tasks.length}</span>
       </div>
       <div className="kanban-column__body">

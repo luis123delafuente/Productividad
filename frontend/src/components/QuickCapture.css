@@ -1,14 +1,20 @@
-.capture-button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.btn.capture-button {
   width: 100%;
+  background: var(--side-active);
+  border-color: transparent;
+  color: var(--side-ink);
+  font-weight: 600;
 }
 
 .capture-button kbd {
-  font-family: var(--font-display);
-  font-size: 11px;
-  color: var(--color-ink-faint);
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--radius-small);
+  background: rgb(255 255 255 / 0.12);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--side-ink-soft);
 }
 
 .capture {
@@ -17,7 +23,7 @@
   padding: var(--space-4);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
-  background: var(--color-paper);
+  background: var(--color-paper-raised);
   color: var(--color-ink);
   box-shadow: var(--shadow-card-lift);
 }
@@ -29,7 +35,7 @@
 .capture input {
   width: 100%;
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   background: var(--color-paper-raised);
   padding: var(--space-3);
   font-size: 16px;
@@ -39,4 +45,14 @@
   margin: var(--space-2) 0 0;
   font-size: 12px;
   color: var(--color-ink-soft);
+}
+
+.btn.capture-button:hover {
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.2);
+}
+
+/* La ventana vive dentro del menú, que cambia el color del foco. */
+.sidebar .capture :focus-visible {
+  outline-color: var(--color-petrol);
 }

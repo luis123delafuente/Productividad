@@ -4,17 +4,11 @@ import { CSS } from "@dnd-kit/utilities";
 import type { Task } from "../api/types";
 import { formatDuration, formatTime, formatWeekday, parseDateTime, toISODate } from "../lib/dates";
 import { onOwnClick, useOpenTask } from "../lib/openTask";
-import { waitingLabel } from "../lib/pending";
+import { dueLabel as dueText, isOverdue, waitingLabel } from "../lib/pending";
+import { BlockDot } from "./BlockDot";
 import { PriorityBadge } from "./PriorityBadge";
 import { useSetTaskStatus, useToggleInToday } from "../hooks/useTasks";
 import "./TaskCard.css";
-
-function formatDueDate(dueDate: string | null, dueTime: string | null): string | null {
-  if (!dueDate) return null;
-  const [year, month, day] = dueDate.split("-");
-  const date = `${day}/${month}/${year.slice(2)}`;
-  return dueTime ? `${date} · ${dueTime.slice(0, 5)}` : date;
-}
 
 export function TaskCard({
   task,
@@ -50,10 +44,11 @@ export function TaskCard({
 
   const checkedCount = task.subtasks.filter((s) => s.is_checked).length;
   const waiting = waitingLabel(task);
-  const dueLabel = formatDueDate(task.due_date, task.due_time);
+  const due = dueText(task);
+  const dueLabel = due && task.due_time ? `${due} a las ${task.due_time.slice(0, 5)}` : due;
   const plannedAt = task.planned_start ? parseDateTime(task.planned_start) : null;
   const plannedLabel = plannedAt
-    ? `▸ ${formatWeekday(plannedAt)} ${formatTime(plannedAt)} · ${formatDuration(task.planned_minutes ?? 60)}`
+    ? `${formatWeekday(plannedAt)} ${formatTime(plannedAt)} · ${formatDuration(task.planned_minutes ?? 60)}`
     : null;
   const plannedLink = plannedAt ? `/calendario?vista=dia&fecha=${toISODate(plannedAt)}` : null;
 
@@ -66,7 +61,7 @@ export function TaskCard({
       ref={setNodeRef}
       style={style}
       onClick={onOwnClick(() => openTask(task))}
-      className={`task-card ${isDragging ? "is-dragging" : ""} ${showChecklist ? "task-card--checklist" : ""}`}
+      className={`task-card ${isDragging ? "is-dragging" : ""} ${isDone ? "is-done" : ""} ${showChecklist ? "task-card--checklist" : ""}`}
     >
       <div className="task-card__drag-handle" {...listeners} {...attributes} aria-label="Mover tarea">
         ⠿
@@ -81,23 +76,6 @@ export function TaskCard({
         />
       )}
       <div className="task-card__body">
-        <div className="task-card__top">
-          <PriorityBadge priority={task.priority} />
-          {showProjectTag && task.project_name && task.project_id && (
-            <Link
-              to={`/proyecto/${task.project_id}`}
-              className="task-card__project-tag"
-              title={`Ir al proyecto "${task.project_name}"`}
-            >
-              {task.project_name}
-            </Link>
-          )}
-          {task.calendar_sync_warning && (
-            <span className="task-card__warning" title={task.calendar_sync_warning}>
-              ⚠
-            </span>
-          )}
-        </div>
         <button
           className={`task-card__name ${isDone ? "is-done" : ""}`}
           onClick={() => openTask(task)}
@@ -114,15 +92,33 @@ export function TaskCard({
           </p>
         )}
         <div className="task-card__meta">
-          {dueLabel && <span className="task-card__due">{dueLabel}</span>}
+          <PriorityBadge priority={task.priority} />
+          {showProjectTag && task.project_name && task.project_id && (
+            <Link
+              to={`/proyecto/${task.project_id}`}
+              className="task-card__project-tag"
+              title={`Ir al proyecto "${task.project_name}"`}
+            >
+              <BlockDot categoryId={task.category_id} />
+              {task.project_name}
+            </Link>
+          )}
+          {dueLabel && !isDone && (
+            <span className={`task-card__due ${isOverdue(task) ? "is-overdue" : ""}`}>{dueLabel}</span>
+          )}
           {plannedLabel && (
             <Link className="task-card__planned" to={plannedLink!} title="Planificada en el calendario">
               {plannedLabel}
             </Link>
           )}
+          {task.calendar_sync_warning && (
+            <span className="task-card__warning" title={task.calendar_sync_warning}>
+              ⚠ Sin sincronizar
+            </span>
+          )}
           {task.subtasks.length > 0 && (
-            <span className="task-card__progress">
-              {checkedCount}/{task.subtasks.length}
+            <span className="task-card__progress" title="Subtareas hechas">
+              {checkedCount} de {task.subtasks.length}
             </span>
           )}
           {task.images.length > 0 && (
@@ -153,15 +149,15 @@ export function TaskCard({
               {task.images.length}
             </span>
           )}
-          <button
-            className={`task-card__today-toggle ${task.in_today ? "is-active" : ""}`}
-            onClick={() => toggleInToday.mutate({ id: task.id, inToday: !task.in_today })}
-            title={task.in_today ? "Quitar de Hoy" : "Añadir a Hoy"}
-          >
-            {task.in_today ? "En Hoy" : "+ Hoy"}
-          </button>
         </div>
       </div>
+      <button
+        className={`task-card__today-toggle ${task.in_today ? "is-active" : ""}`}
+        onClick={() => toggleInToday.mutate({ id: task.id, inToday: !task.in_today })}
+        title={task.in_today ? "Quitar de Hoy" : "Añadir a Hoy"}
+      >
+        {showChecklist ? "Quitar" : task.in_today ? "Hoy" : "+ Hoy"}
+      </button>
     </div>
   );
 }

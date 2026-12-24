@@ -8,3 +8,10 @@
   color: var(--color-ink-soft);
   font-size: 13px;
 }
+
+@media (max-width: 860px) {
+  .kanban-board {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

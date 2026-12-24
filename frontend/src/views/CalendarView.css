@@ -3,7 +3,7 @@
 }
 
 .calendar-view__range {
-  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .calendar-view__range::first-letter {
@@ -30,7 +30,7 @@
 .calendar-view__modes {
   display: inline-flex;
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 
@@ -48,8 +48,9 @@
 }
 
 .calendar-view__mode.is-active {
-  background: var(--color-petrol);
-  color: var(--color-paper-raised);
+  background: var(--color-petrol-soft);
+  color: var(--color-petrol-dark);
+  font-weight: 600;
 }
 
 .calendar-view__note {

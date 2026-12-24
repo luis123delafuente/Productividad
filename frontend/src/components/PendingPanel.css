@@ -12,13 +12,13 @@
 }
 
 .pending-panel__title {
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .pending-panel__count,
 .pending-panel__hint {
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--color-ink-soft);
 }
 
@@ -38,7 +38,7 @@
 .pending-panel__old {
   border: 1px solid var(--color-rule);
   background: var(--color-paper-raised);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   padding: var(--space-1) var(--space-2);
   font-size: 13px;
   min-width: 0;
@@ -66,7 +66,7 @@
   padding: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
   border: 1px solid var(--color-danger);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   color: var(--color-danger);
   font-size: 13px;
 }
@@ -85,9 +85,10 @@
 }
 
 .pending-panel__group {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--color-ink-soft);
   margin: var(--space-4) 0 var(--space-1);
 }
@@ -162,17 +163,15 @@
   align-items: center;
   gap: var(--space-1) var(--space-3);
   margin-top: 2px;
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--color-ink-soft);
 }
 
-.pending-row__meta .stamp {
-  font-size: 9px;
-  padding: 0 5px;
-}
-
 .pending-row__project {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   text-decoration: none;
 }
 
@@ -239,7 +238,7 @@
 .pending-row__actions button {
   border: 1px solid transparent;
   background: none;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   padding: 2px 6px;
   font-size: 12px;
   color: var(--color-ink-soft);

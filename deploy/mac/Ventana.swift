@@ -3,7 +3,7 @@ import WebKit
 
 /// La ventana de la app: las pantallas de la web, servidas por el servidor local, sin navegador.
 final class Ventana: NSWindow, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate {
-    let pagina = WKWebView()
+    let pagina: WKWebView
     /// Lo que se ve mientras el servidor no responde (p. ej. recién encendido el Mac).
     let espera = NSStackView()
     private let web: URL
@@ -13,20 +13,28 @@ final class Ventana: NSWindow, NSWindowDelegate, WKNavigationDelegate, WKUIDeleg
     init(web: URL, abrirFuera: @escaping (URL) -> Void = { NSWorkspace.shared.open($0) }) {
         self.web = web
         self.abrirFuera = abrirFuera
+        // La web lo mira para dejar sitio a los botones de la ventana (main.tsx).
+        let configuracion = WKWebViewConfiguration()
+        configuracion.applicationNameForUserAgent = "ProductividadMac"
+        pagina = WKWebView(frame: .zero, configuration: configuracion)
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 1280, height: 820),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false
         )
         title = "Productividad"
+        // El menú lateral llega hasta arriba: la barra de título es transparente, y se sigue arrastrando por ahí.
+        titleVisibility = .hidden
+        titlebarAppearsTransparent = true
+        if #available(macOS 26.0, *) { pagina.obscuredContentInsets = NSEdgeInsetsZero }
         isReleasedWhenClosed = false
         minSize = NSSize(width: 720, height: 480)
         tabbingMode = .disallowed
         delegate = self
-        // El color de fondo de la web (--color-paper), para que no haya un destello blanco al abrir.
+        // Los fondos de la web (--color-paper), para que no haya un destello blanco al abrir.
         let papel = NSColor(name: nil) {
             $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-                ? NSColor(srgbRed: 0x1c / 255, green: 0x1e / 255, blue: 0x22 / 255, alpha: 1)
-                : NSColor(srgbRed: 0xea / 255, green: 0xe6 / 255, blue: 0xda / 255, alpha: 1)
+                ? NSColor(srgbRed: 0x12 / 255, green: 0x19 / 255, blue: 0x1c / 255, alpha: 1)
+                : NSColor(srgbRed: 0xf2 / 255, green: 0xf5 / 255, blue: 0xf4 / 255, alpha: 1)
         }
         backgroundColor = papel
         pagina.underPageBackgroundColor = papel

@@ -3,6 +3,7 @@ import type { Task } from "../api/types";
 import type { ReactNode } from "react";
 import { OLD_DAYS, ageInDays, dueLabel, waitingLabel } from "../lib/pending";
 import { onOwnClick, useOpenTask } from "../lib/openTask";
+import { BlockDot } from "./BlockDot";
 import { PriorityBadge } from "./PriorityBadge";
 import type { SeriesProps } from "./TaskListPanel";
 
@@ -33,6 +34,7 @@ export function PendingRowBody({
         <PriorityBadge priority={task.priority} />
         {task.project_id !== null ? (
           <Link to={`/proyecto/${task.project_id}`} className="pending-row__project" draggable={false}>
+            <BlockDot categoryId={task.category_id} />
             {task.project_name}
           </Link>
         ) : (

@@ -12,6 +12,7 @@ import { SubtaskChecklist } from "./SubtaskChecklist";
 import { TaskDescription } from "./TaskDescription";
 import { TaskFields } from "./TaskFields";
 import { TaskImages } from "./TaskImages";
+import { BlockDot } from "./BlockDot";
 import "./TaskDialog.css";
 
 function TaskName({ task, onSave }: { task: Task; onSave: (name: string) => void }) {
@@ -166,7 +167,7 @@ export function TaskDialog({ initial, onClose }: { initial: Task; onClose: () =>
       <div className="task-dialog__layout">
         <header className="task-dialog__header">
           <p>
-            {task?.project_id ? <Link to={`/proyecto/${task.project_id}`}>{task.project_name}</Link> : "Sin proyecto"}
+            {task?.project_id ? <Link to={`/proyecto/${task.project_id}`}><BlockDot categoryId={task.category_id} /> {task.project_name}</Link> : "Sin proyecto"}
             {task?.plan_ref && <span>{task.plan_ref}</span>}
             {task?.plan_milestone && <span>{task.plan_milestone}</span>}
           </p>

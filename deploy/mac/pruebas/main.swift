@@ -92,6 +92,7 @@ var fuera: [URL] = []
 let principal = Ventana(web: api.web, abrirFuera: { fuera.append($0) })
 principal.mostrar()
 comprobar("carga la app", esperar { titulo(principal) == "Hoy" })
+comprobar("la página llega hasta arriba", js(principal, "[document.documentElement.dataset.app, innerHeight].join()") == "mac,\(Int(principal.pagina.frame.height))")
 principal.ir("/calendario")
 comprobar("el menú cambia de pantalla", esperar { js(principal, "location.pathname") == "/calendario" })
 _ = js(principal, "const a = document.createElement('a'); a.href = 'https://example.com/a'; a.target = '_blank'; document.body.append(a); a.click(); ''")

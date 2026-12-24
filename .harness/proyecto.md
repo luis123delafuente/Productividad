@@ -59,7 +59,8 @@ asistente es Claude (Desktop y Code) a través del servidor MCP de `mcp/`.
 - **Contrato API ↔ MCP**: cambiar `TaskCreate`/`TaskUpdate`, los enums de `priority`/`status`, los endpoints de
   tareas, subtareas, agenda o proyectos obliga a revisar `mcp/` y a reiniciar Desktop y Code (cargan el código al arrancar).
 - **Contrato API ↔ app de Mac** (`deploy/mac`, README §5.5): usa `GET /today` (`selected`: `name`, `status`, `blocked`) y
-  `POST /tasks` solo con `name`; su menú cambia de pantalla pulsando los enlaces de `.sidebar`. Si cambian, hay que revisarla y
+  `POST /tasks` solo con `name`; su menú cambia de pantalla pulsando los enlaces de `.sidebar`, y la
+  página deja sitio a los botones de la ventana (`--titlebar`) si el agente de usuario lleva `ProductividadMac`. Si cambian, hay que revisarla y
   recompilarla. Sus pruebas nunca van contra el puerto 8000.
 - **Desktop y TCC**: lanzar `mcp/server.py` con `/usr/bin/python3` directo desde Desktop falla
   (`Operation not permitted`) porque el repo está en el Escritorio; se lanza vía `/bin/bash`.
@@ -97,7 +98,8 @@ riesgo:
 - `order_today` y `order_kanban` son independientes; no unificarlos.
 - Archivado semanal calculado por fecha en el arranque, no con procesos en segundo plano.
 - Frontend: una carpeta `api/` por recurso + hook en `hooks/` con TanStack Query; estilos con tokens en
-  `styles/tokens.css` (estética "fichero de archivo").
+  `styles/tokens.css`. El amarillo (`--color-sun`) significa solo «hoy», y el color de cada bloque
+  (`--block-color`, `lib/blockStyle.ts`) acompaña a sus proyectos y tareas. Cada color se define una vez con `light-dark()`.
 
 ## Fuera de alcance
 

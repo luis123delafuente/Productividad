@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCreateTask } from "../hooks/useTasks";
 import { shortcutsPaused } from "../lib/keyboard";
+import { PlusIcon } from "./icons";
 import "./QuickCapture.css";
 
 /** Apuntar una tarea al vuelo desde cualquier pantalla. Va a la bandeja de entrada:
@@ -46,7 +47,7 @@ export function QuickCapture() {
   return (
     <>
       <button type="button" className="btn capture-button" onClick={open} title="Apuntar una tarea (n)">
-        + Apuntar <kbd>n</kbd>
+        <PlusIcon /> Apuntar <kbd>n</kbd>
       </button>
       <dialog
         ref={dialog}

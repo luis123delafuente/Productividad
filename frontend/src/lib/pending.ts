@@ -21,6 +21,11 @@ export function dueLabel(task: Task): string | null {
 }
 
 /** Qué la tiene parada, en una línea. null = no está bloqueada. */
+/** Ya ha pasado el día. */
+export function isOverdue(task: Task): boolean {
+  return task.due_date !== null && task.due_date < toISODate(new Date());
+}
+
 export function waitingLabel(task: Task): string | null {
   if (!task.blocked) return null;
   const parts: string[] = [];

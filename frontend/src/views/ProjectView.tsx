@@ -4,6 +4,7 @@ import { useArchiveProject, useProject, useReopenProject } from "../hooks/usePro
 import { useCategories } from "../hooks/useCategories";
 import { useProjectArchivedTasks } from "../hooks/useArchive";
 import { useRestoreTask } from "../hooks/useTasks";
+import { blockStyle } from "../lib/blockStyle";
 import { KanbanBoard } from "../components/KanbanBoard";
 import { ProjectEditForm } from "../components/ProjectEditForm";
 import { ProjectProgress } from "../components/ProjectProgress";
@@ -31,7 +32,9 @@ export function ProjectView() {
     <div>
       {category && (
         <Link to={`/categoria/${category.slug}`} className="project-view__up-link" aria-label={`Volver a ${category.name}`}>
-          <span aria-hidden="true">←</span> {category.name}
+          <span aria-hidden="true">←</span>
+          <span className="block-dot" style={blockStyle(category.color)} aria-hidden />
+          {category.name}
         </Link>
       )}
       {editing ? (
@@ -71,7 +74,7 @@ export function ProjectView() {
 
       {!project.is_archived && (
         <>
-          <div className="project-view__progress">
+          <div className="project-view__progress" style={blockStyle(category?.color)}>
             <ProjectProgress project={project} />
           </div>
           <div className="project-view__toolbar">
@@ -109,7 +112,7 @@ function ArchivedTasksPanel({ projectId }: { projectId: number }) {
     <ul className="archived-tasks-list">
       {tasks.map((task) => (
         <li key={task.id}>
-          <span className="stamp stamp--archived">Archivado</span>
+          <span className="stamp">Archivado</span>
           <span className="archived-tasks-list__name">{task.name}</span>
           <button className="btn btn--ghost" onClick={() => restoreTask.mutate(task.id)}>
             Restaurar

@@ -3,8 +3,10 @@ import { DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } f
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { usePending } from "../hooks/usePending";
 import { useReorderToday, useToday } from "../hooks/useToday";
+import { formatLongDay } from "../lib/dates";
 import { shortcutsPaused } from "../lib/keyboard";
 import { TaskCard } from "../components/TaskCard";
+import { DayProgress } from "../components/DayProgress";
 import { PendingPanel } from "../components/PendingPanel";
 import { TodayQuickAddForm } from "../components/TodayQuickAddForm";
 import "./TodayView.css";
@@ -56,12 +58,12 @@ export function TodayView() {
       <div className="main__header">
         <div>
           <h1 className="main__title">Hoy</h1>
-          <p className="main__subtitle">Lo que tú decides que importa hoy. Nada más.</p>
+          <p className="main__subtitle today-header__date">{formatLongDay(new Date())}</p>
         </div>
         <div className="today-header__side">
           {data && (
-            <p className="today-organized" title="Días en los que has elegido, ordenado o planificado algo">
-              Días organizados: {data.organized_days} de los últimos 10 laborables
+            <p className="today-organized" title="De los últimos 10 laborables, en cuántos has elegido, ordenado o planificado algo">
+              {data.organized_days} de 10 días organizados
             </p>
           )}
           <button
@@ -83,6 +85,7 @@ export function TodayView() {
 
       <div className={`today-layout ${panelOpen ? "is-split" : ""}`}>
         <div className="today-layout__selected">
+          {data && <DayProgress tasks={data.selected} />}
           <div className="today-layout__quick-add">
             <TodayQuickAddForm />
           </div>

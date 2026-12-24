@@ -101,7 +101,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: #ded9c9;
   max-width: 85vw;
