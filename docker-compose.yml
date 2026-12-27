@@ -1,0 +1,23 @@
+# Servidor siempre encendido. No uses esto en el Mac de uso diario:
+# alli sigue el LaunchAgent contra localhost:8000.
+services:
+  productividad:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Solo en la maquina. El tunel de Cloudflare (u otro HTTPS) habla
+      # con este puerto; no lo publiques en 0.0.0.0 de internet.
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env.server
+    environment:
+      APP_MODE: server
+      COOKIE_SECURE: "true"
+      DATABASE_URL: sqlite:////data/app.db
+      IMAGES_DIR: /data/images
+      TZ: Europe/Madrid
+    volumes:
+      - productividad-data:/data
+
+volumes:
+  productividad-data:

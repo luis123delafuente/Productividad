@@ -1,0 +1,32 @@
+.login-gate {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--color-paper);
+}
+
+.login-gate__card {
+  width: min(100%, 380px);
+  background: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.login-gate__card h1 {
+  font-size: 22px;
+}
+
+.login-gate__card p {
+  color: var(--color-ink-soft);
+  font-size: 14px;
+}
+
+.login-gate__error {
+  color: var(--color-danger) !important;
+}

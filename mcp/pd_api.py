@@ -36,13 +36,34 @@ def not_running_message():
     return NOT_RUNNING.format(url=base_url())
 
 
+def _headers():
+    """Cabeceras de cada llamada. En local no hace falta ninguna extra.
+
+    Si mas adelante el MCP apunta al servidor:
+    - PRODUCTIVIDAD_API_TOKEN: la misma APP_PASSWORD, como Bearer.
+    - CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET: token de servicio de
+      Cloudflare Access, si el hostname esta detras de Access.
+    Sin esas variables, el comportamiento local no cambia.
+    """
+    headers = {"Content-Type": "application/json"}
+    token = os.environ.get("PRODUCTIVIDAD_API_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    access_id = os.environ.get("CF_ACCESS_CLIENT_ID", "").strip()
+    access_secret = os.environ.get("CF_ACCESS_CLIENT_SECRET", "").strip()
+    if access_id and access_secret:
+        headers["CF-Access-Client-Id"] = access_id
+        headers["CF-Access-Client-Secret"] = access_secret
+    return headers
+
+
 def request(method, path, body=None, timeout=15):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(
         base_url() + path,
         data=data,
         method=method,
-        headers={"Content-Type": "application/json"},
+        headers=_headers(),
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:

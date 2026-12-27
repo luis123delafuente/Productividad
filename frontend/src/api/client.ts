@@ -1,5 +1,9 @@
-// VITE_API_URL solo se usa para probar un build contra un backend aparte, sin tocar los datos reales.
-export const API_BASE_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
+// En desarrollo, Vite (:5173) habla con el backend en :8000. En el build de
+// produccion el frontend lo sirve el mismo origen (Mac local o servidor), asi
+// que basta con /api. VITE_API_URL solo se usa para probar un build contra un
+// backend aparte, sin tocar los datos reales.
+export const API_BASE_URL: string =
+  import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000/api" : "/api");
 const BASE_URL = API_BASE_URL;
 
 export class ApiError extends Error {
@@ -14,6 +18,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const isFormData = options.body instanceof FormData;
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...options.headers,

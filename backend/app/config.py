@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,7 +18,8 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:8000"
 
     # Hosts aceptados en la cabecera Host (TrustedHostMiddleware): corta el DNS
-    # rebinding desde webs ajenas. Solo localhost; los tests anaden "testserver".
+    # rebinding desde webs ajenas. En local, solo localhost; los tests anaden
+    # "testserver". En el servidor hay que incluir el hostname publico.
     allowed_hosts: list[str] = ["localhost", "127.0.0.1"]
 
     # Copia de los backups fuera del disco (p. ej. una carpeta de Google Drive
@@ -29,7 +31,26 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = "http://localhost:8000/api/calendar/oauth/callback"
 
+    # local: como hasta ahora, sin login, solo en este Mac.
+    # server: un solo usuario, pide APP_PASSWORD. Nunca dejar server sin contrasena.
+    app_mode: str = "local"
+    app_password: str = ""
+    # Cookie Secure: True detras de HTTPS (tunel o proxy). En local se queda False.
+    cookie_secure: bool = False
+
+    @field_validator("app_mode")
+    @classmethod
+    def _modo_conocido(cls, value: str) -> str:
+        mode = value.strip().lower()
+        if mode not in ("local", "server"):
+            raise ValueError("APP_MODE debe ser 'local' o 'server'")
+        return mode
+
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def auth_required() -> bool:
+    return get_settings().app_mode == "server"

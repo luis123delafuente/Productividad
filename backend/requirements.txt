@@ -1,6 +1,7 @@
 fastapi>=0.115
 uvicorn[standard]>=0.30
-sqlmodel>=0.0.22
+# 0.0.43+ guarda datetime con zona; este codigo usa datetime.now() naive.
+sqlmodel>=0.0.22,<0.0.43
 pydantic-settings>=2.5
 httpx>=0.27
 certifi>=2026.10.18  # PYSEC-2026-4320; lo usa httpx para TLS con Google

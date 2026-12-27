@@ -103,7 +103,9 @@ riesgo:
 
 ## Fuera de alcance
 
-- Multiusuario, despliegue en la nube o exponer el servidor fuera de `localhost`.
+- Multiusuario (incluida la versión para Mediformplus).
+- Dejar la API abierta a internet. El modo servidor (`docs/servidor.md`) exige
+  contraseña y no sustituye la copia local del Mac.
 - Volver a meter un LLM dentro de la app.
 - Configuración de la app desde Claude (bloques, colores, conexión con Google), reordenar Hoy/Kanban, borrar
   proyectos o convertir una tarea en suelta desde el MCP.
