@@ -5,8 +5,12 @@ App local de un solo usuario para gestionar tareas y proyectos: 4 categorías fi
 drag & drop, vista "Hoy" curada a mano, doble archivado reversible (semanal automático
 por fecha + manual por proyecto) y espejo con el calendario principal de Google Calendar.
 
-Todo corre en tu ordenador. Lo único que sale a internet es, opcionalmente, la
+En el Mac todo corre en tu ordenador. Lo único que sale a internet es, opcionalmente, la
 sincronización puntual con la API de Google Calendar.
+
+Para usar la app desde el móvil con el Mac apagado, el repo queda preparado
+para un servidor siempre encendido (sección 6 y `docs/servidor.md`). Esa copia
+es opcional: el LaunchAgent local no cambia.
 
 El asistente es **Claude** (Claude Desktop o Claude Code), conectado a la app con un
 servidor MCP local (sección 4): lee tu día y tu agenda, crea y actualiza tareas, y para
@@ -19,7 +23,8 @@ modelo de IA dentro ni necesita claves de API.
 backend/    API FastAPI + SQLite (SQLModel) — sirve tambien el frontend compilado
 frontend/   React + TypeScript + Vite
 mcp/        Servidor MCP para Claude (Python 3.9+, solo biblioteca estándar) y sus tests
-deploy/     LaunchAgent de macOS y acceso directo al navegador
+deploy/     LaunchAgent de macOS, app de Mac y ejemplo de túnel
+docs/       Servidor siempre encendido, importación y MCP por HTTP
 ```
 
 ## 1. Backend
@@ -552,3 +557,23 @@ interactivamente el drag & drop o el aspecto final — el frontend se ha verific
 `tsc -b`, `vite build` sin errores y pruebas manuales contra la API real vía curl. Antes
 de darlo por definitivo, abre `http://localhost:5173` y prueba tú mismo el tablero
 Kanban y el flujo de Google Calendar.
+
+## 6. Servidor siempre encendido (opcional)
+
+La copia local no se sustituye. El detalle, la decisión de no usar Workers + D1
+en el plan gratuito, la importación y el MCP por HTTP están en
+[`docs/servidor.md`](docs/servidor.md).
+
+Resumen:
+
+1. En una máquina que no se apague: copiar `.env.server.example` a `.env.server`,
+   rellenar `APP_PASSWORD` (mínimo 12 caracteres) y el hostname HTTPS.
+2. `docker compose up -d --build`. El puerto solo escucha en `127.0.0.1:8000`.
+3. Delante, Cloudflare Tunnel + Access. Sin contraseña el proceso en modo
+   servidor no arranca: la API no queda abierta.
+4. Importar datos locales **después**, con
+   `backend/scripts/import_local_data.py` (dry-run si no pasas `--apply`).
+   No lo lances contra la base viva del Mac.
+
+Claude en el Mac sigue usando el MCP por stdio. El uso por HTTP queda
+documentado para más adelante, sin cambiar el registro actual.

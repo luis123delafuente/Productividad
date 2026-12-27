@@ -10,10 +10,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
+from app.auth import auth_middleware, ensure_server_ready
 from app.backup import backup_database, ensure_daily_backup
 from app.config import get_settings
 from app.database import engine, init_db
-from app.routers import agenda, archive, calendar_oauth, categories, color_rules, images, kanban, projects, subtasks, tasks, today
+from app.routers import agenda, archive, auth, calendar_oauth, categories, color_rules, images, kanban, projects, subtasks, tasks, today
 from app.seed import run_seed
 from app.services.archive_service import check_and_run_daily_today_reset, check_and_run_weekly_archive
 from app.services.images_service import get_images_dir
@@ -24,6 +25,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    ensure_server_ready()
     db_path = Path(settings.database_url.removeprefix("sqlite:///"))
     mirror_dir = Path(settings.backup_mirror_dir).expanduser() if settings.backup_mirror_dir else None
     images_dir = get_images_dir()
@@ -67,15 +69,20 @@ async def daily_backup(request: Request, call_next):
     return await call_next(request)
 
 
+# En modo servidor exige cookie o Bearer; en local no hace nada.
+# CORS queda por fuera para que un 401 siga llevando las cabeceras CORS.
+app.middleware("http")(auth_middleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 # El ultimo que se anade es el mas externo: rechaza un Host ajeno antes que nada.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
 
+app.include_router(auth.router)
 app.include_router(categories.router)
 app.include_router(projects.router)
 app.include_router(tasks.router)

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { authApi } from "../api/auth";
 import { calendarApi } from "../api/calendar";
 import { useCalendarStatus, useDisconnectCalendar } from "../hooks/useCalendarStatus";
 import { useCategories, useReopenCategory } from "../hooks/useCategories";
@@ -15,6 +16,11 @@ export function SettingsView() {
   const archivedCategories = categories?.filter((c) => c.is_archived) ?? [];
   const [searchParams] = useSearchParams();
   const [notice, setNotice] = useState<string | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
+
+  useEffect(() => {
+    authApi.status().then((status) => setAuthRequired(status.required)).catch(() => setAuthRequired(false));
+  }, []);
 
   useEffect(() => {
     const result = searchParams.get("calendar");
@@ -73,6 +79,26 @@ export function SettingsView() {
       {status?.connected && !status.needs_reauth && <GoogleCalendarsSettings />}
 
       <CalendarColorsSettings />
+
+      {authRequired && (
+        <div className="settings-view__card">
+          <p>
+            <strong>Sesión del servidor</strong>
+          </p>
+          <p className="settings-view__hint">
+            Esta copia pide contraseña porque no corre solo en este Mac. Cerrar sesión no borra ningún dato.
+          </p>
+          <button
+            className="btn"
+            onClick={async () => {
+              await authApi.logout();
+              window.location.reload();
+            }}
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      )}
 
       <div className="settings-view__card">
         <p>

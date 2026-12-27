@@ -1,0 +1,18 @@
+# Ejemplo de tunel Cloudflare hacia el contenedor. Copia y rellena; no subas
+# credenciales. El tunel evita abrir el puerto 8000 a internet.
+#
+#   cloudflared tunnel create productividad
+#   cloudflared tunnel route dns productividad productividad.example
+#   cloudflared tunnel run productividad
+#
+# Delante del hostname, activa Cloudflare Access (plan Zero Trust Free) con
+# una politica Allow solo para tu correo. Sin Access, cualquiera que conozca
+# la URL veria la pantalla de login; con Access, ni eso.
+
+tunnel: PON_AQUI_EL_ID_DEL_TUNEL
+credentials-file: /etc/cloudflared/PON_AQUI_EL_ID_DEL_TUNEL.json
+
+ingress:
+  - hostname: productividad.example
+    service: http://127.0.0.1:8000
+  - service: http_status:404
